@@ -1,0 +1,2291 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="童趣描描樂">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FEF3C7">
+    <title>童趣描描樂 - 可愛繪本虛線描繪與塗色</title>
+    <style>
+        /* ==========================================
+           基礎樣式與行動裝置觸控最佳化
+           ========================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'Rounded Mplus 1c', system-ui, -apple-system, sans-serif;
+            background-color: #FEF9C3;
+            background-image: radial-gradient(#FDE047 2.5px, transparent 2.5px);
+            background-size: 26px 26px;
+            color: #1E293B;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 3D 糖果立體按鈕 */
+        .btn-candy {
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14), 0 4px 10px rgba(0, 0, 0, 0.08);
+            border: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .btn-candy:active {
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+        }
+
+        .btn-start-cta {
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(180deg, #F472B6 0%, #EC4899 100%);
+            color: #FFFFFF;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 7px 0 #BE185D, 0 12px 24px rgba(219, 39, 119, 0.35);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-start-cta:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #BE185D, 0 4px 10px rgba(219, 39, 119, 0.25);
+        }
+
+        /* ==========================================
+           首頁選單 (#start-screen)
+           ========================================== */
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)) 12px;
+            background-color: #FEF3C7;
+            background-image: radial-gradient(#FCD34D 2.5px, transparent 2.5px);
+            background-size: 28px 28px;
+        }
+
+        @media (min-height: 780px) {
+            #start-screen {
+                align-items: center;
+            }
+        }
+
+        .start-card {
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 6px solid #F9A8D4;
+            border-radius: 32px;
+            padding: 18px 16px;
+            box-shadow: 0 18px 40px rgba(180, 83, 9, 0.18);
+            text-align: center;
+        }
+
+        .start-title {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 900;
+            color: #DB2777;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .start-subtitle {
+            margin: 4px 0 12px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #B45309;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 900;
+            color: #64748B;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* 6 張繪本角色卡片 */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .theme-card {
+            background: #F0F9FF;
+            border: 2.5px solid #BAE6FD;
+            border-radius: 18px;
+            padding: 6px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #0C4A6E;
+            font-size: 12px;
+            font-weight: 900;
+        }
+        .theme-card.active {
+            background: #FEF3C7;
+            border-color: #F59E0B;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55), 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: #78350F;
+        }
+
+        .svg-thumb-box {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(0, 0, 0, 0.06);
+            pointer-events: none;
+        }
+        .svg-thumb-box svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 3 段難易度 */
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .diff-card {
+            border-radius: 16px;
+            padding: 8px 4px;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.25;
+            border: 2px solid transparent;
+        }
+        .diff-card small {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 2px;
+            opacity: 0.92;
+            pointer-events: none;
+        }
+        .diff-card[data-diff="0"] { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+        .diff-card[data-diff="0"].active { background: #10B981; color: #FFFFFF; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4); }
+
+        .diff-card[data-diff="1"] { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+        .diff-card[data-diff="1"].active { background: #F59E0B; color: #FFFFFF; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.4); }
+
+        .diff-card[data-diff="2"] { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+        .diff-card[data-diff="2"].active { background: #8B5CF6; color: #FFFFFF; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4); }
+
+        /* 聲音與語音設定列 */
+        .audio-bar-home {
+            background: #F0F9FF;
+            border: 2px solid #BAE6FD;
+            border-radius: 16px;
+            padding: 8px 10px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #0369A1;
+        }
+
+        /* ==========================================
+           遊戲主畫面 (#game-screen) & 三層疊加畫布系統
+           ========================================== */
+        #game-screen {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        #top-toolbar {
+            height: 52px;
+            min-height: 52px;
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 2px solid #FDE68A;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            touch-action: pan-x;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        #top-toolbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        body.immersive-mode #top-toolbar {
+            height: 44px;
+            min-height: 44px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .tool-pill {
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-switcher {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #FCE7F3;
+            padding: 3px;
+            border-radius: 14px;
+            border: 1.5px solid #FBCFE8;
+        }
+
+        /* 畫布舞台容器 (最大化繪圖面積) */
+        #canvas-stage {
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 畫紙邊框與三層畫布疊加容器 */
+        #paper-stack {
+            position: relative;
+            background: #FFFDF8;
+            border-radius: 22px;
+            border: 4px solid #FDE047;
+            box-shadow: 0 12px 28px rgba(180, 83, 9, 0.16);
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .stack-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 層級 1 (底層): 塗色層 (蠟筆與魔法填色在此層，永不遮蓋上方五官與線條) */
+        #color-canvas {
+            z-index: 1;
+            touch-action: none;
+        }
+
+        /* 層級 2 (頂層): 描線引導、五官眼神光、墨線與閃亮星星層 */
+        #ink-canvas {
+            z-index: 2;
+            touch-action: none;
+        }
+
+        /* 左上角進度徽章 */
+        .stage-hud {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #FCD34D;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            color: #B45309;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hud-diff {
+            background: rgba(236, 253, 245, 0.95);
+            border: 1.5px solid #6EE7B7;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #065F46;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        /* 底部蠟筆調色盤列 */
+        #bottom-palette {
+            min-height: 60px;
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 2px solid #FDE68A;
+            padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            touch-action: pan-x;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        #bottom-palette::-webkit-scrollbar {
+            display: none;
+        }
+
+        .crayon-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 3px 0;
+        }
+
+        .crayon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .crayon-btn.active {
+            transform: translateY(-5px) scale(1.14);
+            border-color: #1E293B;
+            box-shadow: 0 0 0 2.5px #FACC15, 0 5px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 彈窗遮罩 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+
+        .modal-box {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+            border: 6px solid #F9A8D4;
+            border-radius: 30px;
+            padding: 20px 18px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-height: 92dvh;
+            overflow-y: auto;
+        }
+
+        #saved-preview-img {
+            width: 100%;
+            max-height: 46dvh;
+            object-fit: contain;
+            border-radius: 16px;
+            border: 3px solid #FDE047;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+            background: #FFFDF8;
+            display: block;
+            margin: 10px auto;
+            user-select: auto;
+            -webkit-user-select: auto;
+            -webkit-touch-callout: default;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- 1. 歡迎首頁選單 (可愛卻又不失擬真的繪本風 SVG 縮圖) -->
+    <!-- ========================================== -->
+    <div id="start-screen">
+        <div class="start-card">
+            <h1 class="start-title"><span>🎨</span><span>童趣描描樂</span><span>🖍️</span></h1>
+            <p class="start-subtitle">跟著星星虛線畫出眼睛、鼻子與嘴巴，再塗上漂亮顏色！</p>
+
+            <!-- 第一步：6 張擬真可愛繪本角色 -->
+            <div class="section-label"><span>🖼️</span><span>第一步：選一張喜歡的圖畫</span></div>
+            <div class="theme-grid">
+                <!-- 0: 可愛小狗 -->
+                <button type="button" class="theme-card btn-candy active" data-theme="0" onclick="window.__selectTheme(0)">
+                    <div class="svg-thumb-box" style="background:#FFFBEB;">
+                        <svg viewBox="0 0 120 90">
+                            <path d="M77 65 Q91 56 89 47 Q84 48 75 58" fill="#D97706" stroke="#78350F" stroke-width="2.2" stroke-linejoin="round"/>
+                            <path d="M44 48 Q38 66 42 78 L53 78 L54 64 L66 64 L67 78 L78 78 Q82 66 76 48 Z" fill="#FDE68A" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M40 23 Q25 27 26 44 Q28 53 36 49 Q41 45 41 33 Z" fill="#B45309" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M80 23 Q95 27 94 44 Q92 53 84 49 Q79 45 79 33 Z" fill="#B45309" stroke="#78350F" stroke-width="2.4" stroke-linejoin="round"/>
+                            <ellipse cx="60" cy="34" rx="21" ry="19" fill="#FDE68A" stroke="#78350F" stroke-width="2.5"/>
+                            <ellipse cx="60" cy="40" rx="11" ry="8.5" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+                            <circle cx="51" cy="29" r="3.4" fill="#451A03"/><circle cx="50" cy="28" r="1.2" fill="#FFF"/>
+                            <circle cx="69" cy="29" r="3.4" fill="#451A03"/><circle cx="68" cy="28" r="1.2" fill="#FFF"/>
+                            <polygon points="56,36 64,36 60,40.5" fill="#451A03"/>
+                            <path d="M53 42 Q60 48 67 42" fill="none" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M57.5 44 Q60 51 62.5 44 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.3"/>
+                        </svg>
+                    </div>
+                    <span>🐶 可愛小狗</span>
+                </button>
+
+                <!-- 1: 萌萌小貓 -->
+                <button type="button" class="theme-card btn-candy" data-theme="1" onclick="window.__selectTheme(1)">
+                    <div class="svg-thumb-box" style="background:#FDF2F8;">
+                        <svg viewBox="0 0 120 90">
+                            <path d="M75 72 Q94 68 92 52 Q90 43 84 47" fill="none" stroke="#831843" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M75 72 Q94 68 92 52 Q90 43 84 47" fill="none" stroke="#FBCFE8" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M45 48 Q40 66 44 78 L54 78 L55 64 L65 64 L66 78 L76 78 Q80 66 75 48 Z" fill="#FBCFE8" stroke="#831843" stroke-width="2.4" stroke-linejoin="round"/>
+                            <polygon points="41,28 38,11 52,20" fill="#F9A8D4" stroke="#831843" stroke-width="2.4" stroke-linejoin="round"/>
+                            <polygon points="79,28 82,11 68,20" fill="#F9A8D4" stroke="#831843" stroke-width="2.4" stroke-linejoin="round"/>
+                            <ellipse cx="60" cy="34" rx="21" ry="18" fill="#FBCFE8" stroke="#831843" stroke-width="2.5"/>
+                            <circle cx="51" cy="31" r="3.4" fill="#4C0519"/><circle cx="50" cy="30" r="1.2" fill="#FFF"/>
+                            <circle cx="69" cy="31" r="3.4" fill="#4C0519"/><circle cx="68" cy="30" r="1.2" fill="#FFF"/>
+                            <polygon points="57,37 63,37 60,40.5" fill="#F43F5E"/>
+                            <path d="M54 42 Q57 45 60 42 Q63 45 66 42" fill="none" stroke="#831843" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="30" y1="33" x2="42" y2="35" stroke="#831843" stroke-width="1.8" stroke-linecap="round"/>
+                            <line x1="78" y1="35" x2="90" y2="33" stroke="#831843" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span>🐱 萌萌小貓</span>
+                </button>
+
+                <!-- 2: 蓬蓬小綿羊 -->
+                <button type="button" class="theme-card btn-candy" data-theme="2" onclick="window.__selectTheme(2)">
+                    <div class="svg-thumb-box" style="background:#ECFDF5;">
+                        <svg viewBox="0 0 120 90">
+                            <ellipse cx="60" cy="78" rx="44" ry="6" fill="#A7F3D0"/>
+                            <rect x="46" y="58" width="5" height="18" rx="2.5" fill="#78350F"/>
+                            <rect x="56" y="60" width="5" height="18" rx="2.5" fill="#92400E"/>
+                            <rect x="72" y="60" width="5" height="18" rx="2.5" fill="#92400E"/>
+                            <rect x="81" y="58" width="5" height="18" rx="2.5" fill="#78350F"/>
+                            <path d="M42 33 Q50 22 62 26 Q73 20 83 28 Q94 32 92 44 Q96 56 84 60 Q72 65 60 61 Q47 64 41 54 Z" fill="#FFFFFF" stroke="#065F46" stroke-width="2.5" stroke-linejoin="round"/>
+                            <ellipse cx="26" cy="40" rx="7" ry="4" transform="rotate(-25 26 40)" fill="#FDE68A" stroke="#78350F" stroke-width="2.2"/>
+                            <ellipse cx="52" cy="40" rx="7" ry="4" transform="rotate(25 52 40)" fill="#FDE68A" stroke="#78350F" stroke-width="2.2"/>
+                            <ellipse cx="39" cy="43" rx="11.5" ry="13.5" fill="#FDE68A" stroke="#78350F" stroke-width="2.4"/>
+                            <path d="M30 32 Q34 25 39 28 Q44 25 48 32 Q43 35 39 33 Q35 35 30 32 Z" fill="#FFFFFF" stroke="#065F46" stroke-width="2"/>
+                            <circle cx="35" cy="41" r="2.5" fill="#451A03"/>
+                            <circle cx="43" cy="41" r="2.5" fill="#451A03"/>
+                            <path d="M36 48 Q39 51 42 48" fill="none" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span>🐑 蓬蓬小綿羊</span>
+                </button>
+
+                <!-- 3: 微笑小鯊魚 -->
+                <button type="button" class="theme-card btn-candy" data-theme="3" onclick="window.__selectTheme(3)">
+                    <div class="svg-thumb-box" style="background:#E0F2FE;">
+                        <svg viewBox="0 0 120 90">
+                            <path d="M48 28 Q54 10 64 13 Q60 22 63 29 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M88 45 L105 27 Q99 45 105 63 L88 48 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M16 46 Q24 27 56 27 Q82 28 92 46 Q82 64 56 64 Q24 64 16 46 Z" fill="#7DD3FC" stroke="#0369A1" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M18 48 Q54 53 88 48 Q78 63 55 63 Q26 63 18 48 Z" fill="#FFFFFF"/>
+                            <path d="M52 53 Q47 70 59 71 Q61 61 62 54 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.2" stroke-linejoin="round"/>
+                            <circle cx="31" cy="40" r="3.5" fill="#0C4A6E"/><circle cx="30" cy="39" r="1.2" fill="#FFF"/>
+                            <path d="M23 50 Q34 58 45 50 Z" fill="#F43F5E" stroke="#0369A1" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M68 41 Q70 46 68 51 M73 41 Q75 46 73 51" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <span>🦈 微笑小鯊魚</span>
+                </button>
+
+                <!-- 4: 嘟嘟小汽車 -->
+                <button type="button" class="theme-card btn-candy" data-theme="4" onclick="window.__selectTheme(4)">
+                    <div class="svg-thumb-box" style="background:#FFF7ED;">
+                        <svg viewBox="0 0 120 90">
+                            <ellipse cx="60" cy="72" rx="45" ry="5" fill="#FED7AA"/>
+                            <path d="M18 60 Q18 45 32 43 Q40 24 62 24 Q82 24 89 43 Q102 45 102 60 Z" fill="#FB7185" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M37 42 Q43 29 59 29 L59 42 Z" fill="#E0F2FE" stroke="#881337" stroke-width="2"/>
+                            <path d="M63 29 Q77 29 83 42 L63 42 Z" fill="#E0F2FE" stroke="#881337" stroke-width="2"/>
+                            <circle cx="93" cy="49" r="4" fill="#FEF08A" stroke="#881337" stroke-width="1.8"/>
+                            <path d="M84 55 Q91 59 97 55" fill="none" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="38" cy="61" r="10.5" fill="#334155" stroke="#0F172A" stroke-width="2.4"/>
+                            <circle cx="38" cy="61" r="4.5" fill="#E2E8F0"/>
+                            <circle cx="82" cy="61" r="10.5" fill="#334155" stroke="#0F172A" stroke-width="2.4"/>
+                            <circle cx="82" cy="61" r="4.5" fill="#E2E8F0"/>
+                        </svg>
+                    </div>
+                    <span>🚗 嘟嘟小汽車</span>
+                </button>
+
+                <!-- 5: 彩虹與太陽 -->
+                <button type="button" class="theme-card btn-candy" data-theme="5" onclick="window.__selectTheme(5)">
+                    <div class="svg-thumb-box" style="background:#EEF2FF;">
+                        <svg viewBox="0 0 120 90">
+                            <path d="M22 68 A38 38 0 0 1 98 68" fill="none" stroke="#FB7185" stroke-width="5.5" stroke-linecap="round"/>
+                            <path d="M29 68 A31 31 0 0 1 91 68" fill="none" stroke="#FACC15" stroke-width="5.5" stroke-linecap="round"/>
+                            <path d="M36 68 A24 24 0 0 1 84 68" fill="none" stroke="#4ADE80" stroke-width="5.5" stroke-linecap="round"/>
+                            <circle cx="60" cy="54" r="15" fill="#FDE047" stroke="#B45309" stroke-width="2.4"/>
+                            <circle cx="55" cy="51" r="2.2" fill="#78350F"/>
+                            <circle cx="65" cy="51" r="2.2" fill="#78350F"/>
+                            <path d="M55 57 Q60 62 65 57" fill="none" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M14 71 Q14 63 22 63 Q26 57 33 61 Q39 62 38 71 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+                            <path d="M82 71 Q81 62 87 61 Q94 57 98 63 Q106 63 106 71 Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <span>🌈 彩虹與太陽</span>
+                </button>
+            </div>
+
+            <!-- 第二步：三種難易度 -->
+            <div class="section-label"><span>⭐</span><span>第二步：選描繪難易度</span></div>
+            <div class="diff-grid">
+                <button type="button" class="diff-card btn-candy active" data-diff="0" onclick="window.__selectDiff(0)">
+                    🌟 簡單
+                    <small>粗虛線＋五官描繪</small>
+                </button>
+                <button type="button" class="diff-card btn-candy" data-diff="1" onclick="window.__selectDiff(1)">
+                    ⭐ 普通
+                    <small>標準線＋可愛細節</small>
+                </button>
+                <button type="button" class="diff-card btn-candy" data-diff="2" onclick="window.__selectDiff(2)">
+                    🏆 挑戰
+                    <small>精細線＋自由塗色</small>
+                </button>
+            </div>
+
+            <!-- 第三步：音樂與台灣國語 / 普通話 / 純音效設定 -->
+            <div class="audio-bar-home">
+                <button type="button" id="btn-home-music" class="tool-pill btn-candy" style="background:#F472B6; color:#FFFFFF;" onclick="window.__toggleMusic()">
+                    <span id="home-music-icon">🎵</span><span id="home-music-text">音樂開</span>
+                </button>
+                <button type="button" id="btn-home-voice" class="tool-pill btn-candy" style="background:#0EA5E9; color:#FFFFFF;" onclick="window.__cycleVoice()">
+                    <span id="home-voice-icon">🇹🇼</span><span id="home-voice-text">台灣國語</span>
+                </button>
+                <button type="button" id="btn-test-voice" class="tool-pill btn-candy" style="background:#FDE047; color:#78350F;" onclick="window.__testVoice()">
+                    <span>🔊</span><span>試聽</span>
+                </button>
+            </div>
+
+            <!-- 超大開始按鈕 -->
+            <button type="button" id="btn-start-game" class="btn-start-cta" onclick="window.__startGame()">
+                <span>▶️</span><span>開始畫畫！</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. 遊戲主畫面 (#game-screen) -->
+    <!-- ========================================== -->
+    <div id="game-screen" class="hidden">
+        <!-- 頂部控制列 -->
+        <header id="top-toolbar">
+            <div class="toolbar-group">
+                <button type="button" id="btn-home" class="tool-pill btn-candy" style="background:#FDE047; color:#713F12;" onclick="window.__goHome()">
+                    <span>🏠</span><span>首頁</span>
+                </button>
+                <div class="mode-switcher">
+                    <button type="button" id="btn-mode-trace" class="tool-pill btn-candy" style="background:#EC4899; color:#FFFFFF;" onclick="window.__setMode('trace')">
+                        <span>✏️</span><span>描線條</span>
+                    </button>
+                    <button type="button" id="btn-mode-color" class="tool-pill btn-candy" style="background:#FFFFFF; color:#9D174D;" onclick="window.__setMode('color')">
+                        <span>🖍️</span><span>塗顏色</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-group">
+                <button type="button" id="btn-undo" class="tool-pill btn-candy" style="background:#F1F5F9; color:#334155;" onclick="window.__undoColor()">
+                    <span>↩️</span><span>復原</span>
+                </button>
+                <button type="button" id="btn-reset" class="tool-pill btn-candy" style="background:#FB923C; color:#FFFFFF;" onclick="window.__resetDrawing()">
+                    <span>🔄</span><span>重畫</span>
+                </button>
+                <button type="button" id="btn-music" class="tool-pill btn-candy" style="background:#F472B6; color:#FFFFFF;" onclick="window.__toggleMusic()">
+                    <span id="music-icon">🎵</span><span id="music-label">音樂開</span>
+                </button>
+                <button type="button" id="btn-voice" class="tool-pill btn-candy" style="background:#0EA5E9; color:#FFFFFF;" onclick="window.__cycleVoice()">
+                    <span id="voice-icon">🇹🇼</span><span id="voice-label">台灣國語</span>
+                </button>
+                <button type="button" id="btn-save" class="tool-pill btn-candy" style="background:#10B981; color:#FFFFFF;" onclick="window.__openShareSave(true)">
+                    <span>📤</span><span>分享 / 存圖</span>
+                </button>
+                <button type="button" id="btn-fullscreen" class="tool-pill btn-candy" style="background:#6366F1; color:#FFFFFF;" onclick="window.__toggleFullscreen()">
+                    <span id="fs-icon">⛶</span><span id="fs-label">全螢幕</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 中央雙層疊加繪本舞台 (85%+ 超大繪圖面積) -->
+        <main id="canvas-stage">
+            <!-- 左上角進度星星與模式徽章 -->
+            <div class="stage-hud">
+                <div class="hud-pill">
+                    <span id="hud-icon">✏️</span>
+                    <span id="hud-text">0 / 8 筆劃</span>
+                </div>
+                <div id="hud-diff" class="hud-diff">🌟 簡單模式</div>
+            </div>
+
+            <!-- 雙層畫布疊加容器: 底層塗色 (#color-canvas) + 頂層描線與五官墨線 (#ink-canvas) -->
+            <div id="paper-stack">
+                <canvas id="color-canvas" class="stack-layer"></canvas>
+                <canvas id="ink-canvas" class="stack-layer"></canvas>
+            </div>
+        </main>
+
+        <!-- 底部工具列 (描線引導 / 塗色蠟筆盤) -->
+        <footer id="bottom-palette">
+            <!-- 描線引導列 -->
+            <div id="trace-bottom-bar" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div id="trace-guide-hint" style="font-size:13px; font-weight:900; color:#92400E; display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:18px;">👆</span>
+                    <span>跟著發亮的小星星，把身體、眼睛、鼻子跟嘴巴描出來！</span>
+                </div>
+                <button type="button" id="btn-skip-to-color" class="tool-pill btn-candy" style="background:#FCE7F3; color:#9D174D; border:1.5px solid #F9A8D4;" onclick="window.__setMode('color')">
+                    直接去塗色 ➡️
+                </button>
+            </div>
+
+            <!-- 塗色蠟筆調色盤列 -->
+            <div id="color-bottom-bar" class="hidden" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div id="crayon-container" class="crayon-row"></div>
+                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; padding-left:8px; border-left:2px solid #E2E8F0;">
+                    <button type="button" id="btn-bucket" class="tool-pill btn-candy" style="background:#FEF3C7; color:#92400E; border:1.5px solid #FCD34D;" onclick="window.__toggleBucket()">
+                        <span>🪄</span><span>魔法填色</span>
+                    </button>
+                    <button type="button" id="btn-auto-fill" class="tool-pill btn-candy" style="background:#ECFDF5; color:#065F46; border:1.5px solid #6EE7B7;" onclick="window.__autoFillGaps()">
+                        <span>✨</span><span>補滿全圖</span>
+                    </button>
+                    <button type="button" id="btn-brush-size" class="tool-pill btn-candy" style="background:#E0F2FE; color:#075985; border:1.5px solid #7DD3FC;" onclick="window.__cycleBrush()">
+                        🖌️ 粗筆
+                    </button>
+                    <button type="button" id="btn-finish-art" class="tool-pill btn-candy" style="background:linear-gradient(180deg, #F43F5E 0%, #E11D48 100%); color:#FFFFFF;" onclick="window.__finishArt()">
+                        <span>🎉</span><span>畫好了！</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. 彈窗系統 (描線完成 / 作品完成 / 分享存圖相框彈窗) -->
+    <!-- ========================================== -->
+
+    <!-- 第一階段：描線全部完成提示框 -->
+    <div id="trace-done-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div style="font-size: 56px; margin-bottom: 6px;">🌟</div>
+            <h2 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 900; color: #DB2777;">五官跟線條都描好啦！</h2>
+            <p style="margin: 0 0 18px 0; font-size: 15px; font-weight: 700; color: #475569;">畫得好生動，快來挑喜歡的顏色塗上去吧！</p>
+            <button type="button" id="btn-go-color" class="btn-start-cta" style="font-size: 19px; padding: 12px 20px;" onclick="window.__goColorFromModal()">
+                <span>🖍️</span><span>開始塗顏色！</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 第二階段：完成畫作慶祝彈窗 -->
+    <div id="finish-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div style="font-size: 62px; margin-bottom: 4px;">🏆</div>
+            <h2 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 900; color: #DB2777;">小小畫家太棒了！</h2>
+            <p style="margin: 0 0 16px 0; font-size: 15px; font-weight: 700; color: #0369A1;">這幅畫好漂亮，給自己拍拍手！</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                <button type="button" id="btn-modal-save" class="tool-pill btn-candy" style="background:#10B981; color:#FFFFFF; justify-content:center; padding:12px; font-size:14px;" onclick="window.__shareFromFinish()">
+                    <span>📤</span><span>分享 / 存圖</span>
+                </button>
+                <button type="button" id="btn-modal-keep" class="tool-pill btn-candy" style="background:#0EA5E9; color:#FFFFFF; justify-content:center; padding:12px; font-size:14px;" onclick="window.__keepPainting()">
+                    <span>🖍️</span><span>繼續畫畫</span>
+                </button>
+            </div>
+            <button type="button" id="btn-modal-next" class="btn-start-cta" style="font-size: 17px; padding: 12px 20px;" onclick="window.__nextTheme()">
+                <span>🎨</span><span>畫下一張圖！</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 成品相框儲存與分享彈窗 -->
+    <div id="save-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="border-color: #34D399;">
+            <div style="font-size: 38px; margin-bottom: 2px;">🖼️</div>
+            <h2 style="margin: 0 0 4px 0; font-size: 21px; font-weight: 900; color: #065F46;">小畫家成品相框</h2>
+            <p id="share-status-tip" style="margin: 0 0 6px 0; font-size: 13px; font-weight: 900; color: #065F46; background: #ECFDF5; border: 1.5px solid #6EE7B7; padding: 6px 10px; border-radius: 12px;">
+                點擊下方「分享 / 傳送圖片」可直接傳到 LINE 或存入相簿！
+            </p>
+            <img id="saved-preview-img" alt="小畫家成品圖">
+            <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-top: 10px;">
+                <button type="button" id="btn-native-share" class="tool-pill btn-candy" style="background: linear-gradient(180deg, #10B981 0%, #059669 100%); color: #FFFFFF; justify-content: center; padding: 12px 10px; font-size: 14px; box-shadow: 0 4px 0 #047857;" onclick="window.__triggerNativeShare()">
+                    <span>📤</span><span>分享 / 傳送圖片</span>
+                </button>
+                <button type="button" id="btn-download-file" class="tool-pill btn-candy" style="background: #E0F2FE; color: #0369A1; border: 1.5px solid #7DD3FC; justify-content: center; padding: 12px 10px; font-size: 14px;" onclick="window.__triggerDownload()">
+                    <span>💾</span><span>下載檔案</span>
+                </button>
+            </div>
+            <button type="button" id="btn-close-save" class="btn-start-cta" style="font-size: 16px; padding: 10px 20px; background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%); color: #451A03; box-shadow: 0 4px 0 #B45309; margin-top: 10px;" onclick="window.__closeSaveModal()">
+                <span>✅</span><span>完成，回去畫畫</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ==========================================
+            // 1. 畫布與狀態初始化 (雙層疊加系統：塗色在底、五官與墨線在頂)
+            // ==========================================
+            const BASE_W = 800;
+            const BASE_H = 600;
+
+            const paperStack = document.getElementById('paper-stack');
+            const colorCanvas = document.getElementById('color-canvas');
+            const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+            const inkCanvas = document.getElementById('ink-canvas');
+            const inkCtx = inkCanvas.getContext('2d');
+
+            colorCanvas.width = BASE_W;
+            colorCanvas.height = BASE_H;
+            inkCanvas.width = BASE_W;
+            inkCanvas.height = BASE_H;
+
+            let currentTheme = 0; // 0:小狗, 1:小貓, 2:小綿羊, 3:小鯊魚, 4:小汽車, 5:彩虹太陽
+            let difficulty = 0;   // 0:簡單, 1:普通, 2:挑戰
+            let playMode = 'trace';
+            let gameActive = false;
+            let isImmersive = false;
+
+            const THEME_NAMES = ['可愛小狗', '萌萌小貓', '蓬蓬小綿羊', '微笑小鯊魚', '嘟嘟小汽車', '彩虹與太陽'];
+            const DIFF_LABELS = ['🌟 簡單模式', '⭐ 普通模式', '🏆 挑戰模式'];
+
+            const CRAYONS = [
+                { name: '粉紅', hex: '#F472B6' },
+                { name: '草莓紅', hex: '#F43F5E' },
+                { name: '橘子橘', hex: '#FB923C' },
+                { name: '向日葵黃', hex: '#FACC15' },
+                { name: '奶油杏', hex: '#FDE68A' },
+                { name: '青草綠', hex: '#4ADE80' },
+                { name: '天空藍', hex: '#38BDF8' },
+                { name: '葡萄紫', hex: '#A78BFA' },
+                { name: '巧克力棕', hex: '#B45309' },
+                { name: '雲朵灰', hex: '#CBD5E1' },
+                { name: '雪白', hex: '#FFFFFF' },
+                { name: '橡皮擦', hex: 'ERASER' }
+            ];
+            let selectedColor = '#F472B6';
+
+            const BRUSH_SIZES = [
+                { label: '🖌️ 粗筆', size: 42 },
+                { label: '🖌️ 中筆', size: 26 },
+                { label: '🖌️ 細筆', size: 15 }
+            ];
+            let brushIdx = 0;
+            let bucketMode = false;
+
+            let traceSegments = [];
+            let activeTraceIdx = 0;
+            let isDrawing = false;
+            let lastPt = null;
+            let undoStack = [];
+            let stars = [];
+            let starPhase = 0;
+
+            // ==========================================
+            // 2. 音訊系統 (可愛音樂盒背景旋律 + 自然台灣國語 + 說話時背景音自動閃避)
+            // ==========================================
+            let audioCtx = null;
+            let bgmMasterGain = null;
+            let musicEnabled = true;
+            let voiceProfile = 'tw'; // 'tw' | 'cn' | 'sfx'
+            let selectedTwVoice = null;
+            let selectedCnVoice = null;
+            let bgmTimer = null;
+            let bgmStep = 0;
+
+            const BGM_MELODIES = [
+                [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33], // 可愛小狗
+                [659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33, 659.25], // 萌萌小貓
+                [587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25, 587.33], // 蓬蓬小綿羊
+                [523.25, 587.33, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25], // 微笑小鯊魚
+                [659.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25], // 嘟嘟小汽車
+                [523.25, 659.25, 783.99, 1046.5, 987.77, 880.00, 783.99, 659.25]  // 彩虹與太陽
+            ];
+
+            function ensureAudio() {
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) {
+                            audioCtx = new AC();
+                            bgmMasterGain = audioCtx.createGain();
+                            bgmMasterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+                            bgmMasterGain.connect(audioCtx.destination);
+                        }
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                } catch (e) {}
+                return audioCtx;
+            }
+
+            function duckBgm(speaking) {
+                if (!audioCtx || !bgmMasterGain) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    bgmMasterGain.gain.cancelScheduledValues(now);
+                    bgmMasterGain.gain.setTargetAtTime(speaking ? 0.2 : 1.0, now, 0.08);
+                } catch (e) {}
+            }
+
+            function playTone(freq, dur, type = 'sine', vol = 0.09, toBgm = false) {
+                const ac = ensureAudio();
+                if (!ac) return;
+                try {
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    const now = ac.currentTime;
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+                    osc.connect(gain);
+                    gain.connect(toBgm && bgmMasterGain ? bgmMasterGain : ac.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.02);
+                } catch (e) {}
+            }
+
+            function playChime() {
+                playTone(783.99, 0.16, 'triangle', 0.1);
+                setTimeout(() => playTone(1046.5, 0.22, 'triangle', 0.1), 70);
+            }
+
+            function playFanfare() {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((f, idx) => {
+                    setTimeout(() => playTone(f, 0.26, 'triangle', 0.12), idx * 95);
+                });
+            }
+
+            function startBgm(reset = false) {
+                stopBgm();
+                if (!musicEnabled) return;
+                ensureAudio();
+                if (reset) bgmStep = 0;
+                bgmTimer = setInterval(() => {
+                    if (!musicEnabled || !gameActive) return;
+                    const seq = BGM_MELODIES[currentTheme % BGM_MELODIES.length];
+                    const freq = seq[bgmStep % seq.length];
+                    bgmStep++;
+                    playTone(freq, 0.42, 'sine', 0.045, true);
+                }, 460);
+            }
+
+            function stopBgm() {
+                if (bgmTimer) {
+                    clearInterval(bgmTimer);
+                    bgmTimer = null;
+                }
+            }
+
+            function isCantoneseVoice(v) {
+                if (!v) return false;
+                const lang = (v.lang || '').toLowerCase().replace('_', '-');
+                const name = (v.name || '').toLowerCase();
+                return lang.includes('hk') || lang.includes('mo') || lang.includes('yue') ||
+                       name.includes('cantonese') || name.includes('hong kong') || name.includes('sinji') || name.includes('善怡') || name.includes('粵');
+            }
+
+            function scanMandarinVoices() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const voices = window.speechSynthesis.getVoices() || [];
+                    selectedTwVoice = null;
+                    selectedCnVoice = null;
+                    let bestTw = -999, bestCn = -999;
+
+                    voices.forEach(v => {
+                        if (isCantoneseVoice(v)) return;
+                        const lang = (v.lang || '').toLowerCase().replace('_', '-');
+                        const name = (v.name || '').toLowerCase();
+                        if (/male|男|zhiwei|yunxi|yunjian|kangkang/.test(name)) return;
+
+                        if (lang === 'zh-tw' || lang.startsWith('zh-tw-') || /meijia|美佳|hsiaochen|曉臻|yating|雅婷|taiwan|臺灣|台灣/.test(name)) {
+                            let s = 100;
+                            if (/meijia|美佳|hsiaochen|曉臻/.test(name)) s += 150;
+                            if (/google|natural|neural|enhanced|premium/.test(name)) s += 80;
+                            if (s > bestTw) { bestTw = s; selectedTwVoice = v; }
+                        }
+
+                        if (lang === 'zh-cn' || lang.startsWith('zh-cn-') || lang === 'zh-sg' || /ting-ting|tingting|婷婷|xiaoxiao|曉曉|xiaoyi|曉伊/.test(name)) {
+                            let s = 100;
+                            if (/xiaoxiao|曉曉|ting-ting|婷婷/.test(name)) s += 150;
+                            if (/google|natural|neural|enhanced|premium/.test(name)) s += 80;
+                            if (s > bestCn) { bestCn = s; selectedCnVoice = v; }
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            if ('speechSynthesis' in window) {
+                scanMandarinVoices();
+                window.speechSynthesis.onvoiceschanged = scanMandarinVoices;
+            }
+
+            function speakMandarin(text, force = false) {
+                if (voiceProfile === 'sfx' && !force) return;
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    if (!selectedTwVoice && !selectedCnVoice) scanMandarinVoices();
+                    const mode = voiceProfile === 'sfx' ? 'tw' : voiceProfile;
+                    const utter = new SpeechSynthesisUtterance(text);
+                    if (mode === 'cn') {
+                        utter.lang = 'zh-CN';
+                        if (selectedCnVoice && !isCantoneseVoice(selectedCnVoice)) utter.voice = selectedCnVoice;
+                    } else {
+                        utter.lang = 'zh-TW';
+                        if (selectedTwVoice && !isCantoneseVoice(selectedTwVoice)) utter.voice = selectedTwVoice;
+                    }
+                    utter.rate = 0.96;
+                    utter.pitch = 1.04;
+                    duckBgm(true);
+                    utter.onend = () => duckBgm(false);
+                    utter.onerror = () => duckBgm(false);
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    duckBgm(false);
+                }
+            }
+
+            // ==========================================
+            // 3. 幾何輔助與六大「可愛卻又不失擬真」角色筆劃＋氣密填色區
+            // ==========================================
+            function sampleArc(cx, cy, rx, ry, startRad, endRad, steps = 36) {
+                const pts = [];
+                for (let i = 0; i <= steps; i++) {
+                    const t = startRad + (endRad - startRad) * (i / steps);
+                    pts.push({ x: cx + Math.cos(t) * rx, y: cy + Math.sin(t) * ry });
+                }
+                return pts;
+            }
+
+            function sampleQuad(p0, p1, p2, steps = 24) {
+                const pts = [];
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const mt = 1 - t;
+                    pts.push({
+                        x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+                        y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+                    });
+                }
+                return pts;
+            }
+
+            function samplePoly(vertices, perSeg = 14) {
+                const pts = [];
+                for (let i = 0; i < vertices.length - 1; i++) {
+                    const a = vertices[i];
+                    const b = vertices[i + 1];
+                    for (let j = 0; j < perSeg; j++) {
+                        const t = j / perSeg;
+                        pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+                    }
+                }
+                pts.push(vertices[vertices.length - 1]);
+                return pts;
+            }
+
+            /**
+             * 氣密閉合填色區 (fillRegions)：確保簡單與普通模式下塗色與魔法填色 100% 滿版無白縫
+             */
+            function getClosedFillRegions(themeIdx) {
+                const regions = [];
+                if (themeIdx === 0) {
+                    // 🐶 可愛小狗：左耳、右耳、尾巴、身體+腿、圓臉
+                    regions.push(sampleQuad({ x: 280, y: 175 }, { x: 185, y: 205 }, { x: 195, y: 315 })
+                        .concat(sampleQuad({ x: 195, y: 315 }, { x: 205, y: 375 }, { x: 260, y: 345 }))
+                        .concat(sampleQuad({ x: 260, y: 345 }, { x: 295, y: 315 }, { x: 280, y: 175 })));
+                    regions.push(sampleQuad({ x: 520, y: 175 }, { x: 615, y: 205 }, { x: 605, y: 315 })
+                        .concat(sampleQuad({ x: 605, y: 315 }, { x: 595, y: 375 }, { x: 540, y: 345 }))
+                        .concat(sampleQuad({ x: 540, y: 345 }, { x: 505, y: 315 }, { x: 520, y: 175 })));
+                    regions.push(sampleQuad({ x: 505, y: 455 }, { x: 595, y: 395 }, { x: 580, y: 340 })
+                        .concat(sampleQuad({ x: 580, y: 340 }, { x: 550, y: 345 }, { x: 495, y: 415 })));
+                    regions.push(samplePoly([
+                        { x: 300, y: 345 }, { x: 268, y: 465 }, { x: 286, y: 538 }, { x: 356, y: 538 },
+                        { x: 364, y: 455 }, { x: 436, y: 455 }, { x: 444, y: 538 }, { x: 514, y: 538 },
+                        { x: 532, y: 465 }, { x: 500, y: 345 }, { x: 300, y: 345 }
+                    ], 10));
+                    regions.push(sampleArc(400, 248, 132, 118, 0, Math.PI * 2, 64));
+                } else if (themeIdx === 1) {
+                    // 🐱 萌萌小貓：左耳、右耳、捲尾、身體+腿、圓臉
+                    regions.push(samplePoly([{ x: 282, y: 205 }, { x: 262, y: 95 }, { x: 355, y: 150 }, { x: 282, y: 205 }], 12));
+                    regions.push(samplePoly([{ x: 518, y: 205 }, { x: 538, y: 95 }, { x: 445, y: 150 }, { x: 518, y: 205 }], 12));
+                    regions.push(sampleQuad({ x: 495, y: 495 }, { x: 615, y: 470 }, { x: 605, y: 365 })
+                        .concat(sampleQuad({ x: 605, y: 365 }, { x: 590, y: 315 }, { x: 558, y: 345 }))
+                        .concat(sampleQuad({ x: 558, y: 345 }, { x: 575, y: 445 }, { x: 488, y: 465 })));
+                    regions.push(samplePoly([
+                        { x: 308, y: 345 }, { x: 278, y: 465 }, { x: 296, y: 538 }, { x: 362, y: 538 },
+                        { x: 368, y: 455 }, { x: 432, y: 455 }, { x: 438, y: 538 }, { x: 504, y: 538 },
+                        { x: 522, y: 465 }, { x: 492, y: 345 }, { x: 308, y: 345 }
+                    ], 10));
+                    regions.push(sampleArc(400, 250, 134, 114, 0, Math.PI * 2, 64));
+                } else if (themeIdx === 2) {
+                    // 🐑 蓬蓬小綿羊：四條羊腿、波浪羊毛身體、左右羊耳、頭頂羊毛捲、羊臉
+                    [[325, 420, 34, 115], [392, 430, 34, 115], [488, 430, 34, 115], [552, 420, 34, 115]].forEach(([lx, ly, lw, lh]) => {
+                        regions.push(samplePoly([
+                            { x: lx, y: ly }, { x: lx + lw, y: ly }, { x: lx + lw, y: ly + lh }, { x: lx, y: ly + lh }, { x: lx, y: ly }
+                        ], 8));
+                    });
+                    // 完整閉合波浪雲朵羊毛外廓
+                    const woolPts = [];
+                    const puffCenters = [
+                        [345, 225, 62], [425, 195, 68], [515, 205, 66], [595, 250, 62],
+                        [620, 330, 62], [575, 405, 64], [485, 425, 68], [395, 415, 64], [325, 365, 58]
+                    ];
+                    puffCenters.forEach(([px, py, pr]) => {
+                        regions.push(sampleArc(px, py, pr, pr, 0, Math.PI * 2, 32));
+                    });
+                    regions.push(sampleArc(470, 315, 155, 110, 0, Math.PI * 2, 48));
+                    regions.push(sampleArc(182, 275, 46, 26, 0, Math.PI * 2, 28));
+                    regions.push(sampleArc(352, 275, 46, 26, 0, Math.PI * 2, 28));
+                    regions.push(sampleArc(268, 298, 76, 88, 0, Math.PI * 2, 48));
+                    regions.push(sampleArc(238, 215, 30, 24, 0, Math.PI * 2, 24));
+                    regions.push(sampleArc(268, 208, 34, 26, 0, Math.PI * 2, 24));
+                    regions.push(sampleArc(298, 215, 30, 24, 0, Math.PI * 2, 24));
+                } else if (themeIdx === 3) {
+                    // 🦈 微笑小鯊魚：背鰭、尾鰭、胸鰭、流線魚身
+                    regions.push(sampleQuad({ x: 330, y: 195 }, { x: 372, y: 80 }, { x: 435, y: 98 })
+                        .concat(sampleQuad({ x: 435, y: 98 }, { x: 410, y: 155 }, { x: 425, y: 198 })));
+                    regions.push(samplePoly([
+                        { x: 585, y: 295 }, { x: 705, y: 185 }, { x: 665, y: 300 }, { x: 705, y: 415 }, { x: 585, y: 315 }, { x: 585, y: 295 }
+                    ], 12));
+                    regions.push(sampleQuad({ x: 350, y: 375 }, { x: 315, y: 485 }, { x: 398, y: 492 })
+                        .concat(sampleQuad({ x: 398, y: 492 }, { x: 412, y: 430 }, { x: 418, y: 375 })));
+                    regions.push(sampleQuad({ x: 112, y: 305 }, { x: 180, y: 182 }, { x: 380, y: 185 })
+                        .concat(sampleQuad({ x: 380, y: 185 }, { x: 540, y: 190 }, { x: 615, y: 305 }))
+                        .concat(sampleQuad({ x: 615, y: 305 }, { x: 540, y: 418 }, { x: 380, y: 418 }))
+                        .concat(sampleQuad({ x: 380, y: 418 }, { x: 180, y: 418 }, { x: 112, y: 305 })));
+                } else if (themeIdx === 4) {
+                    // 🚗 嘟嘟小汽車：車身+車頂、前後車窗、左右大輪胎
+                    regions.push(sampleQuad({ x: 125, y: 410 }, { x: 125, y: 300 }, { x: 225, y: 288 })
+                        .concat(sampleQuad({ x: 225, y: 288 }, { x: 280, y: 165 }, { x: 415, y: 165 }))
+                        .concat(sampleQuad({ x: 415, y: 165 }, { x: 545, y: 165 }, { x: 590, y: 288 }))
+                        .concat(sampleQuad({ x: 590, y: 288 }, { x: 680, y: 300 }, { x: 680, y: 410 }))
+                        .concat(samplePoly([{ x: 680, y: 410 }, { x: 125, y: 410 }], 16)));
+                    regions.push(sampleArc(260, 415, 68, 68, 0, Math.PI * 2, 40));
+                    regions.push(sampleArc(545, 415, 68, 68, 0, Math.PI * 2, 40));
+                } else {
+                    // 🌈 彩虹與太陽：外彩虹帶、內彩虹帶、微笑太陽、左雲朵、右雲朵
+                    const outerArch = sampleArc(400, 455, 265, 255, Math.PI, Math.PI * 2, 48);
+                    const innerArch = sampleArc(400, 455, 175, 168, Math.PI * 2, Math.PI, 48);
+                    regions.push(outerArch.concat(innerArch).concat([outerArch[0]]));
+                    regions.push(sampleArc(400, 385, 86, 86, 0, Math.PI * 2, 44));
+                    [[125, 450, 44], [175, 425, 50], [228, 448, 44], [175, 465, 58]].forEach(([cx, cy, cr]) => {
+                        regions.push(sampleArc(cx, cy, cr, cr * 0.78, 0, Math.PI * 2, 28));
+                    });
+                    [[572, 448, 44], [625, 425, 50], [675, 450, 44], [625, 465, 58]].forEach(([cx, cy, cr]) => {
+                        regions.push(sampleArc(cx, cy, cr, cr * 0.78, 0, Math.PI * 2, 28));
+                    });
+                }
+                return regions;
+            }
+
+            /**
+             * 產生角色描線筆劃 (包含身體外框 + 眼睛、鼻子、嘴巴、舌頭，讓女兒真正練習描繪五官！)
+             */
+            function buildThemeStrokes(themeIdx) {
+                const raw = [];
+                if (themeIdx === 0) {
+                    // 🐶 可愛小狗
+                    raw.push({
+                        name: '小狗的圓臉',
+                        points: sampleArc(400, 248, 132, 118, 0, Math.PI * 2, 56),
+                        closed: true
+                    });
+                    raw.push({
+                        name: '左邊垂耳朵',
+                        points: sampleQuad({ x: 280, y: 175 }, { x: 185, y: 205 }, { x: 195, y: 315 })
+                            .concat(sampleQuad({ x: 195, y: 315 }, { x: 205, y: 375 }, { x: 260, y: 345 }))
+                            .concat(sampleQuad({ x: 260, y: 345 }, { x: 295, y: 315 }, { x: 280, y: 175 })),
+                        closed: true
+                    });
+                    raw.push({
+                        name: '右邊垂耳朵',
+                        points: sampleQuad({ x: 520, y: 175 }, { x: 615, y: 205 }, { x: 605, y: 315 })
+                            .concat(sampleQuad({ x: 605, y: 315 }, { x: 595, y: 375 }, { x: 540, y: 345 }))
+                            .concat(sampleQuad({ x: 540, y: 345 }, { x: 505, y: 315 }, { x: 520, y: 175 })),
+                        closed: true
+                    });
+                    raw.push({
+                        name: '小狗的身體',
+                        points: samplePoly([
+                            { x: 300, y: 345 }, { x: 268, y: 465 }, { x: 286, y: 538 }, { x: 356, y: 538 },
+                            { x: 364, y: 455 }, { x: 436, y: 455 }, { x: 444, y: 538 }, { x: 514, y: 538 },
+                            { x: 532, y: 465 }, { x: 500, y: 345 }
+                        ], 10),
+                        closed: false
+                    });
+                    raw.push({
+                        name: '搖搖小尾巴',
+                        points: sampleQuad({ x: 515, y: 450 }, { x: 595, y: 395 }, { x: 580, y: 340 })
+                            .concat(sampleQuad({ x: 580, y: 340 }, { x: 550, y: 345 }, { x: 506, y: 412 })),
+                        closed: false
+                    });
+                    raw.push({ name: '左邊大眼睛', points: sampleArc(345, 222, 22, 22, 0, Math.PI * 2, 28), closed: true, feature: 'eye', cx: 345, cy: 222, r: 22 });
+                    raw.push({ name: '右邊大眼睛', points: sampleArc(455, 222, 22, 22, 0, Math.PI * 2, 28), closed: true, feature: 'eye', cx: 455, cy: 222, r: 22 });
+                    raw.push({ name: '愛心小鼻子', points: samplePoly([{ x: 378, y: 266 }, { x: 422, y: 266 }, { x: 400, y: 294 }, { x: 378, y: 266 }], 8), closed: true, feature: 'nose' });
+                    raw.push({ name: '微笑嘴巴', points: sampleQuad({ x: 352, y: 304 }, { x: 400, y: 342 }, { x: 448, y: 304 }), closed: false, feature: 'mouth' });
+                    if (difficulty >= 1) {
+                        raw.push({ name: '粉紅小舌頭', points: sampleQuad({ x: 382, y: 320 }, { x: 400, y: 364 }, { x: 418, y: 320 }), closed: true, feature: 'tongue' });
+                    }
+                } else if (themeIdx === 1) {
+                    // 🐱 萌萌小貓
+                    raw.push({ name: '小貓的圓臉', points: sampleArc(400, 250, 134, 114, 0, Math.PI * 2, 56), closed: true });
+                    raw.push({ name: '左邊尖耳朵', points: samplePoly([{ x: 282, y: 205 }, { x: 262, y: 95 }, { x: 355, y: 150 }], 12), closed: false });
+                    raw.push({ name: '右邊尖耳朵', points: samplePoly([{ x: 518, y: 205 }, { x: 538, y: 95 }, { x: 445, y: 150 }], 12), closed: false });
+                    raw.push({
+                        name: '小貓的身體',
+                        points: samplePoly([
+                            { x: 308, y: 345 }, { x: 278, y: 465 }, { x: 296, y: 538 }, { x: 362, y: 538 },
+                            { x: 368, y: 455 }, { x: 432, y: 455 }, { x: 438, y: 538 }, { x: 504, y: 538 },
+                            { x: 522, y: 465 }, { x: 492, y: 345 }
+                        ], 10),
+                        closed: false
+                    });
+                    raw.push({
+                        name: '捲捲長尾巴',
+                        points: sampleQuad({ x: 512, y: 492 }, { x: 625, y: 465 }, { x: 605, y: 355 })
+                            .concat(sampleQuad({ x: 605, y: 355 }, { x: 585, y: 315 }, { x: 562, y: 350 })),
+                        closed: false
+                    });
+                    raw.push({ name: '左邊大眼睛', points: sampleArc(345, 228, 22, 22, 0, Math.PI * 2, 28), closed: true, feature: 'eye', cx: 345, cy: 228, r: 22 });
+                    raw.push({ name: '右邊大眼睛', points: sampleArc(455, 228, 22, 22, 0, Math.PI * 2, 28), closed: true, feature: 'eye', cx: 455, cy: 228, r: 22 });
+                    raw.push({ name: '粉紅小鼻子', points: samplePoly([{ x: 382, y: 270 }, { x: 418, y: 270 }, { x: 400, y: 292 }, { x: 382, y: 270 }], 8), closed: true, feature: 'pinkNose' });
+                    raw.push({
+                        name: '可愛貓咪嘴',
+                        points: sampleQuad({ x: 358, y: 304 }, { x: 380, y: 330 }, { x: 400, y: 304 })
+                            .concat(sampleQuad({ x: 400, y: 304 }, { x: 420, y: 330 }, { x: 442, y: 304 })),
+                        closed: false,
+                        feature: 'mouth'
+                    });
+                    if (difficulty >= 1) {
+                        raw.push({ name: '左邊小鬍鬚', points: samplePoly([{ x: 215, y: 245 }, { x: 292, y: 256 }], 10), closed: false });
+                        raw.push({ name: '右邊小鬍鬚', points: samplePoly([{ x: 508, y: 256 }, { x: 585, y: 245 }], 10), closed: false });
+                    }
+                } else if (themeIdx === 2) {
+                    // 🐑 蓬蓬小綿羊 (清晰無臉部穿線，有羊毛捲、垂羊耳與四隻小腿)
+                    const woolWave = sampleArc(345, 225, 58, 52, Math.PI * 1.15, Math.PI * 1.95, 16)
+                        .concat(sampleArc(430, 195, 64, 54, Math.PI * 1.05, Math.PI * 1.95, 16))
+                        .concat(sampleArc(520, 205, 62, 54, Math.PI * 1.1, Math.PI * 1.95, 16))
+                        .concat(sampleArc(595, 255, 56, 56, Math.PI * 1.35, Math.PI * 2.25, 16))
+                        .concat(sampleArc(612, 338, 54, 54, Math.PI * 1.75, Math.PI * 2.55, 16))
+                        .concat(sampleArc(560, 405, 60, 52, Math.PI * 0.05, Math.PI * 0.88, 16))
+                        .concat(sampleArc(475, 420, 64, 52, Math.PI * 0.08, Math.PI * 0.92, 16))
+                        .concat(sampleArc(385, 408, 60, 52, Math.PI * 0.12, Math.PI * 0.95, 16));
+                    raw.push({ name: '蓬蓬羊毛身體', points: woolWave, closed: false });
+                    raw.push({ name: '綿羊的臉龐', points: sampleArc(268, 298, 76, 88, 0, Math.PI * 2, 48), closed: true });
+                    raw.push({
+                        name: '頭頂羊毛捲',
+                        points: sampleArc(238, 215, 28, 22, Math.PI * 0.9, Math.PI * 2.05, 14)
+                            .concat(sampleArc(268, 206, 32, 24, Math.PI * 1.05, Math.PI * 1.95, 14))
+                            .concat(sampleArc(298, 215, 28, 22, Math.PI * 0.95, Math.PI * 2.1, 14)),
+                        closed: false
+                    });
+                    raw.push({ name: '左邊小羊耳', points: sampleArc(182, 275, 44, 24, 0, Math.PI * 2, 26), closed: true });
+                    raw.push({ name: '右邊小羊耳', points: sampleArc(352, 275, 44, 24, 0, Math.PI * 2, 26), closed: true });
+                    raw.push({
+                        name: '四隻小羊腿',
+                        points: samplePoly([
+                            { x: 335, y: 425 }, { x: 335, y: 535 }, { x: 365, y: 535 }, { x: 365, y: 435 },
+                            { x: 405, y: 445 }, { x: 405, y: 542 }, { x: 435, y: 542 }, { x: 435, y: 448 },
+                            { x: 495, y: 448 }, { x: 495, y: 542 }, { x: 525, y: 542 }, { x: 525, y: 442 },
+                            { x: 558, y: 432 }, { x: 558, y: 535 }, { x: 588, y: 535 }, { x: 588, y: 422 }
+                        ], 8),
+                        closed: false
+                    });
+                    raw.push({ name: '左邊大眼睛', points: sampleArc(242, 282, 17, 17, 0, Math.PI * 2, 24), closed: true, feature: 'eye', cx: 242, cy: 282, r: 17 });
+                    raw.push({ name: '右邊大眼睛', points: sampleArc(296, 282, 17, 17, 0, Math.PI * 2, 24), closed: true, feature: 'eye', cx: 296, cy: 282, r: 17 });
+                    raw.push({ name: '小羊鼻子和嘴巴', points: sampleQuad({ x: 246, y: 325 }, { x: 269, y: 348 }, { x: 292, y: 325 }), closed: false, feature: 'mouth' });
+                } else if (themeIdx === 3) {
+                    // 🦈 微笑小鯊魚
+                    const sharkBody = sampleQuad({ x: 112, y: 305 }, { x: 180, y: 182 }, { x: 380, y: 185 })
+                        .concat(sampleQuad({ x: 380, y: 185 }, { x: 540, y: 190 }, { x: 615, y: 305 }))
+                        .concat(sampleQuad({ x: 615, y: 305 }, { x: 540, y: 418 }, { x: 380, y: 418 }))
+                        .concat(sampleQuad({ x: 380, y: 418 }, { x: 180, y: 418 }, { x: 112, y: 305 }));
+                    raw.push({ name: '流線鯊魚身體', points: sharkBody, closed: true });
+                    raw.push({
+                        name: '高聳背鰭',
+                        points: sampleQuad({ x: 330, y: 195 }, { x: 372, y: 80 }, { x: 435, y: 98 })
+                            .concat(sampleQuad({ x: 435, y: 98 }, { x: 410, y: 155 }, { x: 425, y: 198 })),
+                        closed: false
+                    });
+                    raw.push({
+                        name: '新月尾鰭',
+                        points: samplePoly([
+                            { x: 605, y: 295 }, { x: 705, y: 185 }, { x: 665, y: 305 }, { x: 705, y: 425 }, { x: 605, y: 315 }
+                        ], 12),
+                        closed: false
+                    });
+                    raw.push({
+                        name: '游泳側胸鰭',
+                        points: sampleQuad({ x: 345, y: 412 }, { x: 315, y: 500 }, { x: 398, y: 505 })
+                            .concat(sampleQuad({ x: 398, y: 505 }, { x: 412, y: 455 }, { x: 418, y: 412 })),
+                        closed: false
+                    });
+                    raw.push({ name: '鯊魚大眼睛', points: sampleArc(222, 265, 22, 22, 0, Math.PI * 2, 28), closed: true, feature: 'eye', cx: 222, cy: 265, r: 22 });
+                    raw.push({
+                        name: '開心大嘴巴',
+                        points: sampleQuad({ x: 162, y: 335 }, { x: 245, y: 392 }, { x: 325, y: 332 })
+                            .concat(sampleQuad({ x: 325, y: 332 }, { x: 245, y: 348 }, { x: 162, y: 335 })),
+                        closed: true,
+                        feature: 'sharkMouth'
+                    });
+                } else if (themeIdx === 4) {
+                    // 🚗 嘟嘟小汽車 (圓弧輪拱不穿過輪胎)
+                    const carShell = sampleQuad({ x: 125, y: 410 }, { x: 125, y: 300 }, { x: 225, y: 288 })
+                        .concat(sampleQuad({ x: 225, y: 288 }, { x: 280, y: 165 }, { x: 415, y: 165 }))
+                        .concat(sampleQuad({ x: 415, y: 165 }, { x: 545, y: 165 }, { x: 590, y: 288 }))
+                        .concat(sampleQuad({ x: 590, y: 288 }, { x: 680, y: 300 }, { x: 680, y: 410 }))
+                        .concat(samplePoly([{ x: 680, y: 410 }, { x: 615, y: 410 }], 8))
+                        .concat(sampleArc(545, 415, 70, 70, 0, Math.PI, true, 20).reverse())
+                        .concat(samplePoly([{ x: 475, y: 410 }, { x: 330, y: 410 }], 10))
+                        .concat(sampleArc(260, 415, 70, 70, 0, Math.PI, true, 20).reverse())
+                        .concat(samplePoly([{ x: 190, y: 410 }, { x: 125, y: 410 }], 8));
+                    // 簡化為平滑底盤避免反向弧線問題
+                    const cleanCarShell = sampleQuad({ x: 125, y: 410 }, { x: 125, y: 300 }, { x: 225, y: 288 })
+                        .concat(sampleQuad({ x: 225, y: 288 }, { x: 280, y: 165 }, { x: 415, y: 165 }))
+                        .concat(sampleQuad({ x: 415, y: 165 }, { x: 545, y: 165 }, { x: 590, y: 288 }))
+                        .concat(sampleQuad({ x: 590, y: 288 }, { x: 680, y: 300 }, { x: 680, y: 410 }))
+                        .concat(samplePoly([{ x: 680, y: 410 }, { x: 615, y: 410 }], 6))
+                        .concat(sampleArc(545, 415, 70, 70, 0, -Math.PI, 22))
+                        .concat(samplePoly([{ x: 475, y: 410 }, { x: 330, y: 410 }], 10))
+                        .concat(sampleArc(260, 415, 70, 70, 0, -Math.PI, 22))
+                        .concat(samplePoly([{ x: 190, y: 410 }, { x: 125, y: 410 }], 6));
+                    raw.push({ name: '圓潤小汽車身', points: cleanCarShell, closed: true });
+                    raw.push({
+                        name: '透明大車窗',
+                        points: sampleQuad({ x: 268, y: 280 }, { x: 308, y: 195 }, { x: 412, y: 195 })
+                            .concat(sampleQuad({ x: 412, y: 195 }, { x: 512, y: 195 }, { x: 548, y: 280 }))
+                            .concat(samplePoly([{ x: 548, y: 280 }, { x: 268, y: 280 }], 14)),
+                        closed: true
+                    });
+                    raw.push({ name: '後面大輪胎', points: sampleArc(260, 415, 62, 62, 0, Math.PI * 2, 36), closed: true, feature: 'wheel', cx: 260, cy: 415, r: 62 });
+                    raw.push({ name: '前面大輪胎', points: sampleArc(545, 415, 62, 62, 0, Math.PI * 2, 36), closed: true, feature: 'wheel', cx: 545, cy: 415, r: 62 });
+                    raw.push({ name: '閃亮大車燈眼睛', points: sampleArc(618, 336, 22, 22, 0, Math.PI * 2, 26), closed: true, feature: 'eye', cx: 618, cy: 336, r: 22 });
+                    raw.push({ name: '汽車微笑嘴巴', points: sampleQuad({ x: 585, y: 376 }, { x: 615, y: 398 }, { x: 645, y: 376 }), closed: false, feature: 'mouth' });
+                } else {
+                    // 🌈 彩虹與太陽
+                    raw.push({ name: '外圈大彩虹', points: sampleArc(400, 455, 265, 255, Math.PI, Math.PI * 2, 46), closed: false });
+                    raw.push({ name: '內圈小彩虹', points: sampleArc(400, 455, 175, 168, Math.PI, Math.PI * 2, 40), closed: false });
+                    raw.push({ name: '微笑大太陽', points: sampleArc(400, 385, 86, 86, 0, Math.PI * 2, 44), closed: true });
+                    raw.push({
+                        name: '左邊蓬蓬雲朵',
+                        points: sampleArc(125, 450, 44, 34, Math.PI * 0.5, Math.PI * 1.65, 16)
+                            .concat(sampleArc(175, 425, 50, 40, Math.PI * 1.05, Math.PI * 1.95, 16))
+                            .concat(sampleArc(228, 448, 44, 34, Math.PI * 1.35, Math.PI * 2.5, 16))
+                            .concat(samplePoly([{ x: 228, y: 482 }, { x: 125, y: 482 }], 12)),
+                        closed: true
+                    });
+                    raw.push({
+                        name: '右邊蓬蓬雲朵',
+                        points: sampleArc(572, 448, 44, 34, Math.PI * 0.5, Math.PI * 1.65, 16)
+                            .concat(sampleArc(625, 425, 50, 40, Math.PI * 1.05, Math.PI * 1.95, 16))
+                            .concat(sampleArc(675, 450, 44, 34, Math.PI * 1.35, Math.PI * 2.5, 16))
+                            .concat(samplePoly([{ x: 675, y: 482 }, { x: 572, y: 482 }], 12)),
+                        closed: true
+                    });
+                    raw.push({ name: '太陽左眼睛', points: sampleArc(372, 368, 16, 16, 0, Math.PI * 2, 24), closed: true, feature: 'eye', cx: 372, cy: 368, r: 16 });
+                    raw.push({ name: '太陽右眼睛', points: sampleArc(428, 368, 16, 16, 0, Math.PI * 2, 24), closed: true, feature: 'eye', cx: 428, cy: 368, r: 16 });
+                    raw.push({ name: '太陽微笑嘴巴', points: sampleQuad({ x: 370, y: 405 }, { x: 400, y: 434 }, { x: 430, y: 405 }), closed: false, feature: 'mouth' });
+                }
+
+                return raw.map((seg, idx) => ({
+                    id: idx,
+                    name: seg.name,
+                    points: seg.points,
+                    closed: !!seg.closed,
+                    feature: seg.feature || null,
+                    cx: seg.cx || 0,
+                    cy: seg.cy || 0,
+                    r: seg.r || 0,
+                    hitFlags: new Array(seg.points.length).fill(false),
+                    completed: false
+                }));
+            }
+
+            /**
+             * 在頂層描線畫布上繪製描好後的五官眼神光與細節（永遠浮在塗色層上方）
+             */
+            function drawCompletedFeatureArt(c, seg) {
+                if (!seg.feature) return;
+                c.save();
+                if (seg.feature === 'eye') {
+                    c.fillStyle = '#FFFFFF';
+                    c.beginPath();
+                    c.arc(seg.cx, seg.cy, seg.r, 0, Math.PI * 2);
+                    c.fill();
+
+                    c.fillStyle = '#331800';
+                    c.beginPath();
+                    c.arc(seg.cx + seg.r * 0.12, seg.cy + seg.r * 0.1, seg.r * 0.62, 0, Math.PI * 2);
+                    c.fill();
+
+                    c.fillStyle = '#FFFFFF';
+                    c.beginPath();
+                    c.arc(seg.cx - seg.r * 0.22, seg.cy - seg.r * 0.24, seg.r * 0.26, 0, Math.PI * 2);
+                    c.fill();
+                } else if (seg.feature === 'nose') {
+                    c.fillStyle = '#331800';
+                    c.beginPath();
+                    seg.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
+                    c.closePath();
+                    c.fill();
+                } else if (seg.feature === 'pinkNose') {
+                    c.fillStyle = '#F43F5E';
+                    c.beginPath();
+                    seg.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
+                    c.closePath();
+                    c.fill();
+                } else if (seg.feature === 'tongue') {
+                    c.fillStyle = '#FB7185';
+                    c.beginPath();
+                    seg.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
+                    c.closePath();
+                    c.fill();
+                } else if (seg.feature === 'sharkMouth') {
+                    c.fillStyle = '#E11D48';
+                    c.beginPath();
+                    seg.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
+                    c.closePath();
+                    c.fill();
+
+                    c.fillStyle = '#FFFFFF';
+                    [195, 232, 270].forEach(tx => {
+                        c.beginPath();
+                        c.moveTo(tx - 10, 342);
+                        c.lineTo(tx, 360);
+                        c.lineTo(tx + 10, 342);
+                        c.closePath();
+                        c.fill();
+                    });
+                } else if (seg.feature === 'wheel') {
+                    c.fillStyle = '#475569';
+                    c.beginPath();
+                    c.arc(seg.cx, seg.cy, seg.r, 0, Math.PI * 2);
+                    c.fill();
+                    c.fillStyle = '#E2E8F0';
+                    c.beginPath();
+                    c.arc(seg.cx, seg.cy, seg.r * 0.44, 0, Math.PI * 2);
+                    c.fill();
+                }
+                c.restore();
+            }
+
+            // ==========================================
+            // 4. 畫紙自適應尺寸與閃亮星星粒子動畫
+            // ==========================================
+            function resizePaperStack() {
+                const stage = document.getElementById('canvas-stage');
+                if (!stage) return;
+                const rect = stage.getBoundingClientRect();
+                if (rect.width < 20 || rect.height < 20) return;
+
+                const padW = rect.width * 0.94;
+                const padH = rect.height * 0.94;
+                const aspect = BASE_W / BASE_H;
+                let w = padW;
+                let h = w / aspect;
+                if (h > padH) {
+                    h = padH;
+                    w = h * aspect;
+                }
+                paperStack.style.width = `${Math.floor(w)}px`;
+                paperStack.style.height = `${Math.floor(h)}px`;
+            }
+
+            function spawnStars(x, y, count = 14) {
+                const colors = ['#FACC15', '#F472B6', '#38BDF8', '#4ADE80', '#FB923C'];
+                for (let i = 0; i < count; i++) {
+                    const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                    const spd = 2.5 + Math.random() * 4.5;
+                    stars.push({
+                        x, y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 1.5,
+                        r: 7 + Math.random() * 7,
+                        color: colors[i % colors.length],
+                        life: 1.0
+                    });
+                }
+            }
+
+            function drawStarShape(c, cx, cy, r, color, rot = 0) {
+                c.save();
+                c.translate(cx, cy);
+                c.rotate(rot);
+                c.fillStyle = color;
+                c.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const rad = i % 2 === 0 ? r : r * 0.45;
+                    const a = (i * Math.PI) / 5 - Math.PI / 2;
+                    if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                    else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                }
+                c.closePath();
+                c.fill();
+                c.restore();
+            }
+
+            function renderInkLoop() {
+                inkCtx.clearRect(0, 0, BASE_W, BASE_H);
+                starPhase += 0.08;
+
+                const guideLineWidth = difficulty === 0 ? 18 : (difficulty === 1 ? 14 : 11);
+
+                // 1. 繪製未完成的虛線引導
+                if (playMode === 'trace') {
+                    traceSegments.forEach((seg, idx) => {
+                        if (seg.completed) return;
+                        const isTarget = (idx === activeTraceIdx);
+                        inkCtx.save();
+                        inkCtx.lineCap = 'round';
+                        inkCtx.lineJoin = 'round';
+                        inkCtx.setLineDash([16, 16]);
+                        inkCtx.lineWidth = isTarget ? guideLineWidth : guideLineWidth - 3;
+                        inkCtx.strokeStyle = isTarget
+                            ? (seg.feature ? '#EC4899' : '#38BDF8')
+                            : 'rgba(148, 163, 184, 0.48)';
+
+                        inkCtx.beginPath();
+                        seg.points.forEach((pt, i) => (i === 0 ? inkCtx.moveTo(pt.x, pt.y) : inkCtx.lineTo(pt.x, pt.y)));
+                        if (seg.closed) inkCtx.closePath();
+                        inkCtx.stroke();
+
+                        // 已描過的部分高亮粉紅進度線
+                        if (isTarget) {
+                            inkCtx.setLineDash([]);
+                            inkCtx.strokeStyle = '#F43F5E';
+                            inkCtx.lineWidth = guideLineWidth;
+                            let started = false;
+                            inkCtx.beginPath();
+                            seg.points.forEach((pt, i) => {
+                                if (seg.hitFlags[i]) {
+                                    if (!started) { inkCtx.moveTo(pt.x, pt.y); started = true; }
+                                    else inkCtx.lineTo(pt.x, pt.y);
+                                } else {
+                                    started = false;
+                                }
+                            });
+                            inkCtx.stroke();
+                        }
+                        inkCtx.restore();
+                    });
+                }
+
+                // 2. 繪製已完成的五官填充與黑色輪廓墨線（在塗色模式下全部顯示）
+                traceSegments.forEach(seg => {
+                    if (!seg.completed && playMode !== 'color') return;
+                    drawCompletedFeatureArt(inkCtx, seg);
+                    inkCtx.save();
+                    inkCtx.lineCap = 'round';
+                    inkCtx.lineJoin = 'round';
+                    inkCtx.strokeStyle = '#334155';
+                    inkCtx.lineWidth = 11;
+                    inkCtx.beginPath();
+                    seg.points.forEach((pt, i) => (i === 0 ? inkCtx.moveTo(pt.x, pt.y) : inkCtx.lineTo(pt.x, pt.y)));
+                    if (seg.closed) inkCtx.closePath();
+                    inkCtx.stroke();
+                    inkCtx.restore();
+                });
+
+                // 3. 繪製引導小星星 (帶領 3 歲幼童找到起點或下一個未描點)
+                if (playMode === 'trace' && traceSegments[activeTraceIdx] && !traceSegments[activeTraceIdx].completed) {
+                    const seg = traceSegments[activeTraceIdx];
+                    let nextIdx = seg.hitFlags.findIndex(f => !f);
+                    if (nextIdx < 0) nextIdx = 0;
+                    const guidePt = seg.points[nextIdx];
+                    const pulseR = 18 + Math.sin(starPhase) * 4;
+                    drawStarShape(inkCtx, guidePt.x, guidePt.y, pulseR, '#FACC15', starPhase * 0.5);
+                    drawStarShape(inkCtx, guidePt.x, guidePt.y, pulseR * 0.5, '#FFFFFF', -starPhase * 0.5);
+                }
+
+                // 4. 繪製噴發慶祝星星
+                for (let i = stars.length - 1; i >= 0; i--) {
+                    const st = stars[i];
+                    st.x += st.vx;
+                    st.y += st.vy;
+                    st.vy += 0.18;
+                    st.life -= 0.025;
+                    if (st.life <= 0) {
+                        stars.splice(i, 1);
+                        continue;
+                    }
+                    inkCtx.save();
+                    inkCtx.globalAlpha = Math.max(0, st.life);
+                    drawStarShape(inkCtx, st.x, st.y, st.r, st.color, st.life * 4);
+                    inkCtx.restore();
+                }
+
+                requestAnimationFrame(renderInkLoop);
+            }
+
+            // ==========================================
+            // 5. 觸控描線與氣密無白邊塗色／魔法填色互動
+            // ==========================================
+            function getCanvasCoords(e) {
+                const rect = inkCanvas.getBoundingClientRect();
+                const touch = e.touches && e.touches.length > 0 ? e.touches[0] : (e.changedTouches && e.changedTouches.length > 0 ? e.changedTouches[0] : e);
+                return {
+                    x: ((touch.clientX - rect.left) / rect.width) * BASE_W,
+                    y: ((touch.clientY - rect.top) / rect.height) * BASE_H
+                };
+            }
+
+            function pushUndoSnapshot() {
+                try {
+                    if (undoStack.length >= 15) undoStack.shift();
+                    undoStack.push(colorCtx.getImageData(0, 0, BASE_W, BASE_H));
+                } catch (e) {}
+            }
+
+            function applySafeFillClip(c) {
+                if (difficulty === 2) return; // 挑戰模式不限制塗色出界
+                const regions = getClosedFillRegions(currentTheme);
+                c.beginPath();
+                regions.forEach(poly => {
+                    poly.forEach((pt, idx) => (idx === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
+                    c.closePath();
+                });
+                c.clip('nonzero');
+            }
+
+            function handleTraceStroke(pt) {
+                const seg = traceSegments[activeTraceIdx];
+                if (!seg || seg.completed) return;
+
+                const snapRadius = difficulty === 0 ? 64 : (difficulty === 1 ? 50 : 38);
+                let hitAny = false;
+
+                for (let i = 0; i < seg.points.length; i++) {
+                    if (seg.hitFlags[i]) continue;
+                    const p = seg.points[i];
+                    if (Math.hypot(pt.x - p.x, pt.y - p.y) <= snapRadius) {
+                        seg.hitFlags[i] = true;
+                        hitAny = true;
+                    }
+                }
+
+                if (hitAny) {
+                    const hitCount = seg.hitFlags.filter(Boolean).length;
+                    if (hitCount / seg.points.length >= 0.78) {
+                        seg.hitFlags.fill(true);
+                        seg.completed = true;
+                        playChime();
+                        const midPt = seg.points[Math.floor(seg.points.length / 2)];
+                        spawnStars(midPt.x, midPt.y, 18);
+
+                        const nextUnfinished = traceSegments.findIndex(s => !s.completed);
+                        if (nextUnfinished !== -1) {
+                            activeTraceIdx = nextUnfinished;
+                            updateHud();
+                            speakMandarin(`畫好${seg.name}了，接著畫${traceSegments[activeTraceIdx].name}吧！`);
+                        } else {
+                            updateHud();
+                            playFanfare();
+                            spawnStars(BASE_W / 2, BASE_H * 0.42, 42);
+                            speakMandarin("五官跟線條都描好啦，快來塗上漂亮顏色！");
+                            setTimeout(() => {
+                                document.getElementById('trace-done-modal').classList.remove('hidden');
+                            }, 420);
+                        }
+                    }
+                }
+            }
+
+            function pointInPoly(pt, poly) {
+                let inside = false;
+                for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                    const xi = poly[i].x, yi = poly[i].y;
+                    const xj = poly[j].x, yj = poly[j].y;
+                    const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+                                      (pt.x < ((xj - xi) * (pt.y - yi)) / ((yj - yi) || 0.0001) + xi);
+                    if (intersect) inside = !inside;
+                }
+                return inside;
+            }
+
+            function handleMagicBucketTap(pt) {
+                if (selectedColor === 'ERASER') return;
+                pushUndoSnapshot();
+                const regions = getClosedFillRegions(currentTheme);
+                let matched = false;
+
+                for (let i = regions.length - 1; i >= 0; i--) {
+                    if (pointInPoly(pt, regions[i])) {
+                        colorCtx.save();
+                        colorCtx.fillStyle = selectedColor;
+                        colorCtx.beginPath();
+                        regions[i].forEach((p, idx) => (idx === 0 ? colorCtx.moveTo(p.x, p.y) : colorCtx.lineTo(p.x, p.y)));
+                        colorCtx.closePath();
+                        colorCtx.fill();
+                        colorCtx.restore();
+                        matched = true;
+                        break;
+                    }
+                }
+
+                if (!matched) {
+                    // 若點到背景則填滿全部角色區域
+                    colorCtx.save();
+                    applySafeFillClip(colorCtx);
+                    colorCtx.fillStyle = selectedColor;
+                    colorCtx.fillRect(0, 0, BASE_W, BASE_H);
+                    colorCtx.restore();
+                }
+
+                playChime();
+                spawnStars(pt.x, pt.y, 16);
+            }
+
+            function autoFillRemainingGaps() {
+                if (selectedColor === 'ERASER') selectedColor = '#F472B6';
+                pushUndoSnapshot();
+                colorCtx.save();
+                applySafeFillClip(colorCtx);
+                colorCtx.globalCompositeOperation = 'destination-over';
+                colorCtx.fillStyle = selectedColor;
+                colorCtx.fillRect(0, 0, BASE_W, BASE_H);
+                colorCtx.restore();
+
+                playFanfare();
+                spawnStars(BASE_W / 2, BASE_H / 2, 28);
+                speakMandarin("幫你把空白的地方都補滿顏色了，好漂亮！");
+            }
+
+            function drawCrayonSegment(p1, p2) {
+                colorCtx.save();
+                if (selectedColor === 'ERASER') {
+                    colorCtx.globalCompositeOperation = 'destination-out';
+                    colorCtx.strokeStyle = 'rgba(0,0,0,1)';
+                } else {
+                    applySafeFillClip(colorCtx);
+                    colorCtx.globalCompositeOperation = 'source-over';
+                    colorCtx.strokeStyle = selectedColor;
+                }
+                colorCtx.lineCap = 'round';
+                colorCtx.lineJoin = 'round';
+                colorCtx.lineWidth = BRUSH_SIZES[brushIdx].size;
+                colorCtx.beginPath();
+                colorCtx.moveTo(p1.x, p1.y);
+                colorCtx.lineTo(p2.x, p2.y);
+                colorCtx.stroke();
+                colorCtx.restore();
+            }
+
+            function onCanvasDown(e) {
+                if (e.cancelable) e.preventDefault();
+                ensureAudio();
+                const pt = getCanvasCoords(e);
+
+                if (playMode === 'trace') {
+                    isDrawing = true;
+                    lastPt = pt;
+                    handleTraceStroke(pt);
+                } else {
+                    if (bucketMode) {
+                        handleMagicBucketTap(pt);
+                        return;
+                    }
+                    pushUndoSnapshot();
+                    isDrawing = true;
+                    lastPt = pt;
+                    drawCrayonSegment(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+                }
+            }
+
+            function onCanvasMove(e) {
+                if (!isDrawing) return;
+                if (e.cancelable) e.preventDefault();
+                const pt = getCanvasCoords(e);
+
+                if (playMode === 'trace') {
+                    handleTraceStroke(pt);
+                } else if (lastPt) {
+                    drawCrayonSegment(lastPt, pt);
+                }
+                lastPt = pt;
+            }
+
+            function onCanvasUp() {
+                isDrawing = false;
+                lastPt = null;
+            }
+
+            inkCanvas.addEventListener('mousedown', onCanvasDown);
+            window.addEventListener('mousemove', onCanvasMove);
+            window.addEventListener('mouseup', onCanvasUp);
+
+            inkCanvas.addEventListener('touchstart', onCanvasDown, { passive: false });
+            window.addEventListener('touchmove', onCanvasMove, { passive: false });
+            window.addEventListener('touchend', onCanvasUp);
+            window.addEventListener('touchcancel', onCanvasUp);
+
+            // ==========================================
+            // 6. 合成畫布存圖 + 原生 Web Share API (navigator.share) 分享面板
+            // ==========================================
+            let latestArtworkBlob = null;
+            let latestArtworkDataUrl = '';
+            let latestArtworkFileName = '';
+
+            function updateShareTip(message, isWarning = false) {
+                const tipEl = document.getElementById('share-status-tip');
+                if (!tipEl) return;
+                tipEl.textContent = message;
+                if (isWarning) {
+                    tipEl.style.background = '#FEF3C7';
+                    tipEl.style.color = '#92400E';
+                    tipEl.style.borderColor = '#FCD34D';
+                } else {
+                    tipEl.style.background = '#ECFDF5';
+                    tipEl.style.color = '#065F46';
+                    tipEl.style.borderColor = '#6EE7B7';
+                }
+            }
+
+            function triggerDirectFileDownload() {
+                if (!latestArtworkDataUrl) return;
+                try {
+                    const a = document.createElement('a');
+                    a.download = latestArtworkFileName || `童趣描描樂_${THEME_NAMES[currentTheme]}.png`;
+                    a.href = latestArtworkDataUrl;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    updateShareTip('💾 已觸發圖片下載，請在瀏覽器下載項目或相簿中查看！');
+                } catch (e) {
+                    updateShareTip('⚠️ 內建視窗限制直接下載，請點擊「分享 / 傳送圖片」或直接螢幕截圖！', true);
+                }
+            }
+
+            async function shareArtworkViaNativeAPI() {
+                const title = `童趣描描樂 － ${THEME_NAMES[currentTheme]}`;
+                const text = `看看小寶貝畫的「${THEME_NAMES[currentTheme]}」🎨✨`;
+
+                if (!navigator.share) {
+                    updateShareTip('⚠️ 此瀏覽視窗不支援原生分享，已為您切換為直接下載！', true);
+                    triggerDirectFileDownload();
+                    return;
+                }
+
+                try {
+                    if (latestArtworkBlob) {
+                        const file = new File([latestArtworkBlob], latestArtworkFileName, { type: 'image/png' });
+                        const shareDataWithFile = { files: [file], title, text };
+
+                        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                            updateShareTip('📤 正在開啟系統分享面板...');
+                            await navigator.share(shareDataWithFile);
+                            updateShareTip('✅ 分享完成！您可以繼續畫畫或傳給其他家人。');
+                            return;
+                        }
+                    }
+
+                    updateShareTip('📤 此環境僅支援文字分享，正在開啟分享選單...', true);
+                    await navigator.share({ title, text });
+                    updateShareTip('✅ 已完成文字分享！若需儲存圖片，請點右側「下載檔案」或長按圖片。');
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        updateShareTip('已取消分享，隨時可再點「分享 / 傳送圖片」傳給家人！');
+                        return;
+                    }
+                    updateShareTip('⚠️ 無法直接分享圖片檔案，已自動為您轉為下載檔案！', true);
+                    triggerDirectFileDownload();
+                }
+            }
+
+            function buildFramedArtworkCanvas() {
+                const pad = 44;
+                const footerH = 68;
+                const out = document.createElement('canvas');
+                out.width = BASE_W + pad * 2;
+                out.height = BASE_H + pad + footerH;
+                const oCtx = out.getContext('2d');
+
+                oCtx.fillStyle = '#FEF3C7';
+                oCtx.fillRect(0, 0, out.width, out.height);
+
+                oCtx.fillStyle = '#FFFDF8';
+                oCtx.fillRect(pad, pad, BASE_W, BASE_H);
+
+                // 合成底層塗色
+                oCtx.drawImage(colorCanvas, pad, pad);
+
+                // 合成頂層五官與描線
+                oCtx.save();
+                oCtx.translate(pad, pad);
+                oCtx.lineCap = 'round';
+                oCtx.lineJoin = 'round';
+                traceSegments.forEach(seg => {
+                    drawCompletedFeatureArt(oCtx, seg);
+                    oCtx.strokeStyle = '#334155';
+                    oCtx.lineWidth = 11;
+                    oCtx.beginPath();
+                    seg.points.forEach((pt, i) => {
+                        if (i === 0) oCtx.moveTo(pt.x, pt.y);
+                        else oCtx.lineTo(pt.x, pt.y);
+                    });
+                    if (seg.closed) oCtx.closePath();
+                    oCtx.stroke();
+                });
+                oCtx.restore();
+
+                oCtx.strokeStyle = '#F59E0B';
+                oCtx.lineWidth = 6;
+                oCtx.strokeRect(pad, pad, BASE_W, BASE_H);
+
+                oCtx.fillStyle = '#92400E';
+                oCtx.font = 'bold 28px sans-serif';
+                oCtx.textAlign = 'center';
+                oCtx.fillText(`🎨 童趣描描樂 － ${THEME_NAMES[currentTheme]} 🌟`, out.width / 2, BASE_H + pad + 44);
+
+                return out;
+            }
+
+            function saveArtworkWithPreviewModal(autoTriggerShare = false) {
+                const framedCanvas = buildFramedArtworkCanvas();
+                latestArtworkFileName = `童趣描描樂_${THEME_NAMES[currentTheme]}_${Date.now()}.png`;
+                latestArtworkDataUrl = framedCanvas.toDataURL('image/png');
+
+                const imgEl = document.getElementById('saved-preview-img');
+                if (imgEl) imgEl.src = latestArtworkDataUrl;
+
+                updateShareTip('點擊下方「分享 / 傳送圖片」可直接傳到 LINE 或存入相簿！');
+                document.getElementById('save-modal').classList.remove('hidden');
+
+                playChime();
+                speakMandarin("畫作準備好了，點分享就可以傳給爸爸媽媽或存進相簿！");
+
+                if (framedCanvas.toBlob) {
+                    framedCanvas.toBlob((blob) => {
+                        latestArtworkBlob = blob;
+                        if (autoTriggerShare) {
+                            shareArtworkViaNativeAPI();
+                        }
+                    }, 'image/png');
+                }
+            }
+
+            // ==========================================
+            // 7. UI 狀態同步與全域安全點擊函式
+            // ==========================================
+            function renderCrayons() {
+                const container = document.getElementById('crayon-container');
+                if (!container) return;
+                container.innerHTML = '';
+                CRAYONS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'crayon-btn' + (selectedColor === c.hex ? ' active' : '');
+                    if (c.hex === 'ERASER') {
+                        btn.style.backgroundColor = '#F1F5F9';
+                        btn.innerHTML = '<span style="font-size:16px;">🧼</span>';
+                        btn.title = '橡皮擦';
+                    } else {
+                        btn.style.backgroundColor = c.hex;
+                        btn.title = c.name;
+                    }
+                    btn.onclick = () => {
+                        selectedColor = c.hex;
+                        bucketMode = false;
+                        updateBucketBtn();
+                        renderCrayons();
+                        playChime();
+                    };
+                    container.appendChild(btn);
+                });
+            }
+
+            function updateBucketBtn() {
+                const btn = document.getElementById('btn-bucket');
+                if (!btn) return;
+                if (bucketMode) {
+                    btn.style.background = '#F59E0B';
+                    btn.style.color = '#FFFFFF';
+                } else {
+                    btn.style.background = '#FEF3C7';
+                    btn.style.color = '#92400E';
+                }
+            }
+
+            function setMode(mode) {
+                playMode = mode;
+                const tBtn = document.getElementById('btn-mode-trace');
+                const cBtn = document.getElementById('btn-mode-color');
+                const tBar = document.getElementById('trace-bottom-bar');
+                const cBar = document.getElementById('color-bottom-bar');
+
+                if (mode === 'trace') {
+                    tBtn.style.background = '#EC4899'; tBtn.style.color = '#FFFFFF';
+                    cBtn.style.background = '#FFFFFF'; cBtn.style.color = '#9D174D';
+                    tBar.classList.remove('hidden');
+                    cBar.classList.add('hidden');
+                } else {
+                    cBtn.style.background = '#EC4899'; cBtn.style.color = '#FFFFFF';
+                    tBtn.style.background = '#FFFFFF'; tBtn.style.color = '#9D174D';
+                    tBar.classList.add('hidden');
+                    cBar.classList.remove('hidden');
+                    renderCrayons();
+                }
+                updateHud();
+            }
+
+            function updateHud() {
+                const icon = document.getElementById('hud-icon');
+                const text = document.getElementById('hud-text');
+                const diffEl = document.getElementById('hud-diff');
+                if (diffEl) diffEl.textContent = DIFF_LABELS[difficulty];
+                if (playMode === 'trace') {
+                    const done = traceSegments.filter(s => s.completed).length;
+                    if (icon) icon.textContent = '✏️';
+                    if (text) text.textContent = `${done} / ${traceSegments.length} 筆劃`;
+                } else {
+                    if (icon) icon.textContent = '🖍️';
+                    if (text) text.textContent = '自由塗色中';
+                }
+            }
+
+            function syncAudioUI() {
+                const topMusic = document.getElementById('btn-music');
+                const homeMusic = document.getElementById('btn-home-music');
+                if (musicEnabled) {
+                    if (topMusic) topMusic.style.background = '#F472B6';
+                    document.getElementById('music-icon').textContent = '🎵';
+                    document.getElementById('music-label').textContent = '音樂開';
+                    if (homeMusic) homeMusic.style.background = '#F472B6';
+                    document.getElementById('home-music-icon').textContent = '🎵';
+                    document.getElementById('home-music-text').textContent = '音樂開';
+                } else {
+                    if (topMusic) topMusic.style.background = '#94A3B8';
+                    document.getElementById('music-icon').textContent = '🔇';
+                    document.getElementById('music-label').textContent = '音樂關';
+                    if (homeMusic) homeMusic.style.background = '#94A3B8';
+                    document.getElementById('home-music-icon').textContent = '🔇';
+                    document.getElementById('home-music-text').textContent = '音樂關';
+                }
+
+                const topVoice = document.getElementById('btn-voice');
+                const homeVoice = document.getElementById('btn-home-voice');
+                if (voiceProfile === 'tw') {
+                    if (topVoice) topVoice.style.background = '#0EA5E9';
+                    document.getElementById('voice-icon').textContent = '🇹🇼';
+                    document.getElementById('voice-label').textContent = '台灣國語';
+                    if (homeVoice) homeVoice.style.background = '#0EA5E9';
+                    document.getElementById('home-voice-icon').textContent = '🇹🇼';
+                    document.getElementById('home-voice-text').textContent = '台灣國語';
+                } else if (voiceProfile === 'cn') {
+                    if (topVoice) topVoice.style.background = '#6366F1';
+                    document.getElementById('voice-icon').textContent = '🗣️';
+                    document.getElementById('voice-label').textContent = '普通話';
+                    if (homeVoice) homeVoice.style.background = '#6366F1';
+                    document.getElementById('home-voice-icon').textContent = '🗣️';
+                    document.getElementById('home-voice-text').textContent = '普通話';
+                } else {
+                    if (topVoice) topVoice.style.background = '#14B8A6';
+                    document.getElementById('voice-icon').textContent = '🔔';
+                    document.getElementById('voice-label').textContent = '純音效';
+                    if (homeVoice) homeVoice.style.background = '#14B8A6';
+                    document.getElementById('home-voice-icon').textContent = '🔔';
+                    document.getElementById('home-voice-text').textContent = '純音效';
+                }
+            }
+
+            function initSession() {
+                colorCtx.clearRect(0, 0, BASE_W, BASE_H);
+                undoStack = [];
+                bucketMode = false;
+                activeTraceIdx = 0;
+                updateBucketBtn();
+                traceSegments = buildThemeStrokes(currentTheme);
+                setMode('trace');
+                resizePaperStack();
+                updateHud();
+            }
+
+            async function toggleFullscreen() {
+                ensureAudio();
+                const docEl = document.documentElement;
+                const isStd = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                if (isStd || isImmersive) {
+                    try {
+                        if (document.exitFullscreen) await document.exitFullscreen();
+                        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                    } catch (e) {}
+                    isImmersive = false;
+                    document.body.classList.remove('immersive-mode');
+                    document.getElementById('fs-icon').textContent = '⛶';
+                    document.getElementById('fs-label').textContent = '全螢幕';
+                    setTimeout(resizePaperStack, 80);
+                    return;
+                }
+                try {
+                    if (docEl.requestFullscreen) await docEl.requestFullscreen();
+                    else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
+                } catch (e) {}
+                isImmersive = true;
+                document.body.classList.add('immersive-mode');
+                document.getElementById('fs-icon').textContent = '🗗';
+                document.getElementById('fs-label').textContent = '退出全螢幕';
+                setTimeout(resizePaperStack, 80);
+            }
+
+            // ==========================================
+            // 8. 暴露全域直連函式 (確保 inline onclick 100% 即時響應)
+            // ==========================================
+            window.__selectTheme = function (idx) {
+                currentTheme = idx;
+                document.querySelectorAll('.theme-card').forEach(c => {
+                    c.classList.toggle('active', parseInt(c.dataset.theme, 10) === idx);
+                });
+                ensureAudio();
+                playChime();
+            };
+
+            window.__selectDiff = function (diff) {
+                difficulty = diff;
+                document.querySelectorAll('.diff-card').forEach(c => {
+                    c.classList.toggle('active', parseInt(c.dataset.diff, 10) === diff);
+                });
+                ensureAudio();
+                playChime();
+            };
+
+            window.__toggleMusic = function () {
+                musicEnabled = !musicEnabled;
+                syncAudioUI();
+                ensureAudio();
+                if (musicEnabled) {
+                    if (gameActive) startBgm(false);
+                    else playChime();
+                } else {
+                    stopBgm();
+                }
+            };
+
+            window.__cycleVoice = function () {
+                const order = ['tw', 'cn', 'sfx'];
+                voiceProfile = order[(order.indexOf(voiceProfile) + 1) % order.length];
+                syncAudioUI();
+                ensureAudio();
+                scanMandarinVoices();
+                if (voiceProfile === 'sfx') {
+                    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+                    playChime();
+                } else {
+                    const msg = voiceProfile === 'tw' ? "台灣國語已開啟，我們一起畫畫吧！" : "普通話已開啟，我們一起畫畫吧！";
+                    speakMandarin(msg, true);
+                }
+            };
+
+            window.__testVoice = function () {
+                ensureAudio();
+                playChime();
+                speakMandarin("準備好了，我們一起來畫畫吧！", true);
+            };
+
+            window.__startGame = function () {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                gameActive = true;
+                initSession();
+                setTimeout(resizePaperStack, 50);
+
+                ensureAudio();
+                if (musicEnabled) startBgm(true);
+                playFanfare();
+                speakMandarin(`我們一起畫${THEME_NAMES[currentTheme]}，先跟著小星星描線條吧！`);
+            };
+
+            window.__goHome = function () {
+                gameActive = false;
+                stopBgm();
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('start-screen').classList.remove('hidden');
+            };
+
+            window.__setMode = function (mode) {
+                setMode(mode);
+                playChime();
+                if (mode === 'color') {
+                    speakMandarin("現在可以選漂亮的蠟筆塗顏色囉！");
+                }
+            };
+
+            window.__undoColor = function () {
+                if (undoStack.length > 0) {
+                    colorCtx.putImageData(undoStack.pop(), 0, 0);
+                    playChime();
+                }
+            };
+
+            window.__resetDrawing = function () {
+                document.getElementById('trace-done-modal').classList.add('hidden');
+                document.getElementById('finish-modal').classList.add('hidden');
+                initSession();
+                playChime();
+                speakMandarin("畫紙擦乾淨了，再畫一次吧！");
+            };
+
+            window.__openShareSave = function (autoShare) {
+                saveArtworkWithPreviewModal(autoShare);
+            };
+
+            window.__toggleFullscreen = toggleFullscreen;
+            window.__triggerNativeShare = shareArtworkViaNativeAPI;
+            window.__triggerDownload = triggerDirectFileDownload;
+
+            window.__toggleBucket = function () {
+                bucketMode = !bucketMode;
+                updateBucketBtn();
+                playChime();
+                if (bucketMode) speakMandarin("魔法填色桶打開了，點一下就能填滿顏色！");
+            };
+
+            window.__autoFillGaps = autoFillRemainingGaps;
+
+            window.__cycleBrush = function () {
+                brushIdx = (brushIdx + 1) % BRUSH_SIZES.length;
+                document.getElementById('btn-brush-size').textContent = BRUSH_SIZES[brushIdx].label;
+                playChime();
+            };
+
+            window.__finishArt = function () {
+                playFanfare();
+                spawnStars(BASE_W / 2, BASE_H * 0.4, 56);
+                speakMandarin("小小畫家太棒了，這幅畫好漂亮！");
+                setTimeout(() => {
+                    document.getElementById('finish-modal').classList.remove('hidden');
+                }, 380);
+            };
+
+            window.__goColorFromModal = function () {
+                document.getElementById('trace-done-modal').classList.add('hidden');
+                setMode('color');
+            };
+
+            window.__shareFromFinish = function () {
+                document.getElementById('finish-modal').classList.add('hidden');
+                saveArtworkWithPreviewModal(true);
+            };
+
+            window.__keepPainting = function () {
+                document.getElementById('finish-modal').classList.add('hidden');
+            };
+
+            window.__nextTheme = function () {
+                document.getElementById('finish-modal').classList.add('hidden');
+                currentTheme = (currentTheme + 1) % 6;
+                document.querySelectorAll('.theme-card').forEach(c => {
+                    c.classList.toggle('active', parseInt(c.dataset.theme, 10) === currentTheme);
+                });
+                initSession();
+                if (musicEnabled) startBgm(true);
+                speakMandarin(`我們來畫${THEME_NAMES[currentTheme]}吧！`);
+            };
+
+            window.__closeSaveModal = function () {
+                document.getElementById('save-modal').classList.add('hidden');
+            };
+
+            window.addEventListener('resize', resizePaperStack);
+            window.addEventListener('orientationchange', () => setTimeout(resizePaperStack, 150));
+
+            scanMandarinVoices();
+            syncAudioUI();
+            renderInkLoop();
+        })();
+    </script>
+</body>
+</html>
+```
