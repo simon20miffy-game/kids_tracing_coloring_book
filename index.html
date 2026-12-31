@@ -11,7 +11,7 @@
     <title>童趣描描樂 - 3歲幼兒繪本描繪與塗色</title>
     <style>
         /* =========================================================
-           零外部依賴、純原生 CSS 樣式（確保 Pixel / iPad 秒開不卡頓）
+           純原生零依賴 CSS（專為 3 歲小手與手機/平板直橫向自適應設計）
            ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -35,14 +35,22 @@
             color: #1E293B;
         }
 
-        canvas#display-canvas {
-            display: block;
+        /* 僅在繪圖畫布鎖定 touch-action，確保所有按鈕與首頁滑動 100% 靈敏 */
+        .canvas-wrap {
+            position: relative;
             width: 100%;
             height: 100%;
+            background: #FFFFFF;
+        }
+        .canvas-wrap canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
             touch-action: none;
         }
 
-        /* 所有按鈕強制單行橫排，絕不垂直折行 */
         .nowrap {
             white-space: nowrap !important;
             word-break: keep-all !important;
@@ -155,7 +163,7 @@
         .theme-thumb {
             width: 100%;
             aspect-ratio: 1 / 1;
-            max-width: 98px;
+            max-width: 104px;
             display: block;
             border-radius: 14px;
         }
@@ -338,6 +346,7 @@
             justify-content: space-between;
             gap: 8px;
             pointer-events: none;
+            z-index: 10;
         }
         .guide-badge {
             background: rgba(254, 243, 199, 0.96);
@@ -447,8 +456,8 @@
             .palette-row { justify-content: center; gap: 14px; }
         }
         .swatch-btn {
-            width: clamp(42px, 10.8vw, 52px);
-            height: clamp(42px, 10.8vw, 52px);
+            width: clamp(46px, 11vw, 52px);
+            height: clamp(46px, 11vw, 52px);
             border-radius: 9999px;
             border: 3px solid #FFFFFF;
             cursor: pointer;
@@ -619,9 +628,9 @@
                 <h1 class="home-title">童趣描描樂</h1>
                 <span class="bob" style="font-size: 34px; animation-delay: 0.4s;">🖍️</span>
             </div>
-            <p class="home-subtitle">點一張喜歡的圖案，一起來畫畫！</p>
+            <p class="home-subtitle">點一張可愛的圖案，一起來畫畫！</p>
 
-            <!-- 6張飽滿全彩角色選擇卡片 -->
+            <!-- 6張超萌Q版全彩角色選擇卡片 -->
             <div class="theme-grid" id="home-theme-grid">
                 <button type="button" class="btn-candy theme-item active" data-theme="0" onclick="selectHomeTheme(0)">
                     <canvas class="theme-thumb" id="thumb-0" width="240" height="240"></canvas>
@@ -629,7 +638,7 @@
                 </button>
                 <button type="button" class="btn-candy theme-item" data-theme="1" onclick="selectHomeTheme(1)">
                     <canvas class="theme-thumb" id="thumb-1" width="240" height="240"></canvas>
-                    <span class="nowrap theme-label">🐱 萌萌小貓</span>
+                    <span class="nowrap theme-label">🐱 招財萌萌貓</span>
                 </button>
                 <button type="button" class="btn-candy theme-item" data-theme="2" onclick="selectHomeTheme(2)">
                     <canvas class="theme-thumb" id="thumb-2" width="240" height="240"></canvas>
@@ -661,7 +670,7 @@
     </section>
 
     <!-- =========================================================
-         2. 遊戲主畫面（頂部4大鈕 + 中央超大畫紙 + 底部雙排工具箱）
+         2. 遊戲主畫面（頂部4大鈕 + 三層疊加超大畫紙 + 底部雙排工具箱）
          ========================================================= -->
     <div id="game-shell">
         <header class="top-bar">
@@ -690,7 +699,12 @@
 
         <main id="canvas-stage">
             <div id="paper-frame">
-                <canvas id="display-canvas"></canvas>
+                <!-- 嚴格三層透明畫布疊加架構 -->
+                <div class="canvas-wrap">
+                    <canvas id="color-canvas"></canvas>
+                    <canvas id="trace-canvas"></canvas>
+                    <canvas id="guide-canvas"></canvas>
+                </div>
 
                 <!-- 描線引導列 -->
                 <div id="trace-guide-pill">
@@ -710,15 +724,15 @@
                 <!-- 上排：4顆單行超大工具按鈕 -->
                 <div class="tool-row">
                     <button type="button" id="btn-brush" class="nowrap btn-candy tool-btn tool-brush active" onclick="toggleBrushThickness()">
-                        <span>🖌️</span><span id="brush-label">粗筆</span>
+                        <span>🖍️</span><span id="brush-label">粗筆</span>
                     </button>
                     <button type="button" id="btn-bucket" class="nowrap btn-candy tool-btn tool-bucket" onclick="selectBucketTool()">
-                        <span>🪄</span><span>倒色</span>
+                        <span>🪄</span><span>魔法棒</span>
                     </button>
                     <button type="button" id="btn-eraser" class="nowrap btn-candy tool-btn tool-eraser" onclick="selectEraserTool()">
                         <span>🧽</span><span>橡皮擦</span>
                     </button>
-                    <button type="button" id="btn-eraser-done" class="nowrap btn-candy tool-btn tool-done" onclick="finishArtwork()">
+                    <button type="button" id="btn-done" class="nowrap btn-candy tool-btn tool-done" onclick="finishArtwork()">
                         <span>🎉</span><span>畫好囉！</span>
                     </button>
                 </div>
@@ -735,8 +749,8 @@
     <div id="trace-done-modal" class="modal-backdrop hidden">
         <div class="modal-box">
             <div class="bob" style="font-size: 62px; margin-bottom: 6px;">🌟</div>
-            <h2 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 900; color: #E11D48;">線條都描好囉！</h2>
-            <p style="margin: 0 0 18px 0; font-size: 16px; font-weight: 800; color: #475569;">畫得好生動，現在挑喜歡的顏色塗上去吧！</p>
+            <h2 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 900; color: #E11D48;">太棒了！線條都描好囉！</h2>
+            <p style="margin: 0 0 18px 0; font-size: 16px; font-weight: 800; color: #475569;">你畫得超級可愛，現在挑喜歡的顏色塗上去吧！</p>
             <button type="button" class="nowrap btn-hero" style="width: 100%; padding: 15px; border-radius: 9999px; font-size: 21px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="closeTraceDoneModal()">
                 <span>🖍️</span><span>開始塗顏色！</span>
             </button>
@@ -750,7 +764,7 @@
         <div class="modal-box" style="background: #FFFBEB;">
             <h2 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 900; color: #78350F;">🖼️ 小畫家成品相框</h2>
             <p id="share-status-tip" style="margin: 0; font-size: 13px; font-weight: 800; color: #92400E; background: #FEF3C7; padding: 6px 10px; border-radius: 12px;">
-                點「📤 分享 / 傳送圖片」可傳到 LINE 或存入相簿！
+                點「📤 分享 / 傳送圖片」可傳給家人或存入相簿！
             </p>
             <div class="framed-preview">
                 <img id="framed-preview-img" src="" alt="小畫家成品">
@@ -780,17 +794,17 @@
             </div>
 
             <div class="parent-section">
-                <div class="parent-label">⭐ 描線與塗色難易度</div>
+                <div class="parent-label">⭐ 描線引導寬度與難易度</div>
                 <div class="grid-3">
-                    <button type="button" id="diff-easy" class="nowrap opt-btn selected" onclick="setDifficulty('easy')">🌟 簡單<br><span style="font-size: 11px; opacity: 0.9;">粗線＋防出界</span></button>
-                    <button type="button" id="diff-normal" class="nowrap opt-btn" onclick="setDifficulty('normal')">⭐ 普通<br><span style="font-size: 11px; opacity: 0.8;">標準＋防出界</span></button>
-                    <button type="button" id="diff-hard" class="nowrap opt-btn" onclick="setDifficulty('hard')">🏆 挑戰<br><span style="font-size: 11px; opacity: 0.8;">自由塗色</span></button>
+                    <button type="button" id="diff-easy" class="nowrap opt-btn selected" onclick="setDifficulty('easy')">🌟 簡單<br><span style="font-size: 11px; opacity: 0.9;">超寬吸附＋防出界</span></button>
+                    <button type="button" id="diff-normal" class="nowrap opt-btn" onclick="setDifficulty('normal')">⭐ 普通<br><span style="font-size: 11px; opacity: 0.8;">標準吸附＋防出界</span></button>
+                    <button type="button" id="diff-hard" class="nowrap opt-btn" onclick="setDifficulty('hard')">🏆 挑戰<br><span style="font-size: 11px; opacity: 0.8;">自由塗色無邊界</span></button>
                 </div>
             </div>
 
             <div class="parent-section" style="background: #F0F9FF; border-color: #BAE6FD;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                    <span class="parent-label" style="margin: 0; color: #0369A1;">🎧 語音與音樂盒</span>
+                    <span class="parent-label" style="margin: 0; color: #0369A1;">🎧 台灣國語語音與音樂盒</span>
                     <button type="button" id="parent-music-btn" class="nowrap btn-candy" style="background: #EC4899; color: #FFF; padding: 5px 12px; border-radius: 9999px; font-size: 12px; font-weight: 900;" onclick="toggleMusic()">🎵 音樂：開</button>
                 </div>
                 <div class="grid-3" style="margin-bottom: 8px;">
@@ -798,13 +812,13 @@
                     <button type="button" id="vmode-cn" class="nowrap opt-btn" onclick="setVoiceMode('cn')">🗣️ 普通話</button>
                     <button type="button" id="vmode-sfx" class="nowrap opt-btn" onclick="setVoiceMode('sfx')">🔔 純音效</button>
                 </div>
-                <button type="button" class="nowrap btn-candy" style="width: 100%; background: #FDE68A; color: #78350F; padding: 8px; border-radius: 12px; font-size: 13px; font-weight: 900;" onclick="testParentVoice()">🔊 試聽目前語音自然度</button>
+                <button type="button" class="nowrap btn-candy" style="width: 100%; background: #FDE68A; color: #78350F; padding: 8px; border-radius: 12px; font-size: 13px; font-weight: 900;" onclick="testParentVoice()">🔊 試聽台灣國語鼓勵語音</button>
             </div>
 
             <div class="grid-3">
                 <button type="button" class="nowrap btn-candy" style="background: #0284C7; color: #FFF; padding: 11px 4px; border-radius: 14px; font-size: 13px; font-weight: 900;" onclick="closeParentModal(); finishArtwork();">📤 分享/存圖</button>
                 <button type="button" class="nowrap btn-candy" style="background: #6366F1; color: #FFF; padding: 11px 4px; border-radius: 14px; font-size: 13px; font-weight: 900;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
-                <button type="button" class="nowrap btn-candy" style="background: #F97316; color: #FFF; padding: 11px 4px; border-radius: 14px; font-size: 13px; font-weight: 900;" onclick="resetCurrentDrawing(); closeParentModal();">🔄 清空重畫</button>
+                <button type="button" class="nowrap btn-candy" style="background: #F97316; color: #FFF; padding: 11px 4px; border-radius: 14px; font-size: 13px; font-weight: 900;" onclick="resetCurrentDrawing(); closeParentModal();">🔄 重畫/清空</button>
             </div>
         </div>
     </div>
@@ -814,49 +828,47 @@
             'use strict';
 
             // =========================================================
-            // 1. 嚴格三層離屏畫布架構（720x720 邏輯座標）
-            //    - 第 1 層 paintCanvas（底層）：自由蠟筆塗抹與「🪄 倒色」填色結果
-            //    - 第 2 層 inkCanvas（中層）：已完成的粗黑圓角輪廓線（前景自動遮擋後方交界雜線）
-            //    - 第 3 層 guideCanvas（頂層）：五官神韻（亮眼、眼神光、鼻子、微笑嘴）與
-            //      描線階段的彩色動態虛線及脈動引導黃星（永遠在最上層，絕不被任何底層遮蓋！）
+            // 1. 嚴格三層透明疊加畫布系統 (720x720 邏輯座標)
+            //    - Layer 1 (底層): colorCanvas -> 透明底塗色與魔法棒填色層
+            //    - Layer 2 (中層): traceCanvas -> 透明底深藍灰(#2B3445)完成墨線與五官層
+            //    - Layer 3 (頂層): guideCanvas -> 透明底粉紅動態虛線(#FF477E)與脈動黃星引導層
             // =========================================================
             const LOGICAL_SIZE = 720;
-            const displayCanvas = document.getElementById('display-canvas');
-            const dCtx = displayCanvas.getContext('2d');
 
-            const paintCanvas = document.createElement('canvas');
-            paintCanvas.width = LOGICAL_SIZE;
-            paintCanvas.height = LOGICAL_SIZE;
-            const paintCtx = paintCanvas.getContext('2d');
+            const colorCanvas = document.getElementById('color-canvas');
+            const traceCanvas = document.getElementById('trace-canvas');
+            const guideCanvas = document.getElementById('guide-canvas');
 
-            const inkCanvas = document.createElement('canvas');
-            inkCanvas.width = LOGICAL_SIZE;
-            inkCanvas.height = LOGICAL_SIZE;
-            const inkCtx = inkCanvas.getContext('2d');
-
-            const guideCanvas = document.createElement('canvas');
+            colorCanvas.width = LOGICAL_SIZE;
+            colorCanvas.height = LOGICAL_SIZE;
+            traceCanvas.width = LOGICAL_SIZE;
+            traceCanvas.height = LOGICAL_SIZE;
             guideCanvas.width = LOGICAL_SIZE;
             guideCanvas.height = LOGICAL_SIZE;
+
+            const colorCtx = colorCanvas.getContext('2d');
+            const traceCtx = traceCanvas.getContext('2d');
             const guideCtx = guideCanvas.getContext('2d');
 
             const THEMES = [
                 { id: 0, name: '可愛小狗', speakName: '可愛小狗', thumbBg: '#FFF8E7' },
-                { id: 1, name: '萌萌小貓', speakName: '萌萌小貓', thumbBg: '#FFF1F2' },
-                { id: 2, name: '蓬蓬小綿羊', speakName: '蓬蓬小綿羊', thumbBg: '#E0F2FE' },
+                { id: 1, name: '招財萌萌貓', speakName: '招財萌萌貓', thumbBg: '#FFF1F2' },
+                { id: 2, name: '蓬蓬小綿羊', speakName: '蓬蓬小綿羊', thumbBg: '#FEF2F2' },
                 { id: 3, name: '微笑小鯊魚', speakName: '微笑小鯊魚', thumbBg: '#EFF6FF' },
                 { id: 4, name: '嘟嘟小汽車', speakName: '嘟嘟小汽車', thumbBg: '#FEFCE8' },
                 { id: 5, name: '彩虹太陽', speakName: '彩虹太陽', thumbBg: '#F0F9FF' }
             ];
 
+            // 8 顆指定高飽和高對比蠟筆色塊
             const PALETTE = [
-                { hex: '#F472B6', name: '粉紅色' },
-                { hex: '#EF4444', name: '蘋果紅' },
-                { hex: '#FB923C', name: '橘子橘' },
-                { hex: '#FACC15', name: '香蕉黃' },
-                { hex: '#4ADE80', name: '草地綠' },
-                { hex: '#38BDF8', name: '天空藍' },
-                { hex: '#A78BFA', name: '葡萄紫' },
-                { hex: '#92400E', name: '巧克力棕' }
+                { hex: '#FF6B9D', name: '粉紅色' },
+                { hex: '#FF4757', name: '草莓紅' },
+                { hex: '#FF8C42', name: '橘子橘' },
+                { hex: '#FFD166', name: '陽光黃' },
+                { hex: '#2ED573', name: '草地綠' },
+                { hex: '#1E90FF', name: '天空藍' },
+                { hex: '#9B5DE5', name: '葡萄紫' },
+                { hex: '#8B4513', name: '巧克力棕' }
             ];
 
             let currentTheme = 0;
@@ -872,10 +884,11 @@
             let lastPt = null;
             let undoStack = [];
             let stars = [];
+            let confettiParticles = [];
             let animPhase = 0;
 
             // =========================================================
-            // 2. 高密度均勻採樣器（確保每條筆劃滑動絕不漏判）
+            // 2. 高精度曲線與多邊形幾何採樣工具
             // =========================================================
             function sampleArc(cx, cy, rx, ry, startAngle, endAngle, steps = 36) {
                 const pts = [];
@@ -931,382 +944,754 @@
             }
 
             // =========================================================
-            // 3. 六大角色「氣密閉合著色部位 (regions)」定義
-            //    - 修復小狗左右垂耳內側邊界：耳朵內側線深入頭部圓心內側 (x=265/455)，
-            //      與頭部圓形完全重疊，徹底消滅左臉頰與左耳交接處的月牙形白缺口！
-            //    - 每個相鄰部位交界處完整重疊閉合，絕無白縫、白洞或穿線
+            // 3. 六大超萌 Q 版角色幾何模型（佔滿約 82% 畫布面積）
+            //    - 單一不自交餅乾模具外輪廓 (`outerSilhouette`) 剪裁自由塗色
+            //    - 獨立閉合子區塊 (`subZones`) 供「🪄 魔法棒」精準填滿
             // =========================================================
-            function getCharacterRegions(themeIdx) {
+            function buildCharacterModel(themeIdx) {
+                // ---------------- 0. 🐶 可愛小狗（圓潤麻糬臉＋自然貼臉焦糖垂耳＋亮晶晶黑鼻＋吐小舌頭） ----------------
                 if (themeIdx === 0) {
-                    // 🐶 可愛小狗：暖焦糖奶油黃頭與身體 + 粉橘垂耳（耳根深入臉部無任何白月牙）
-                    const tail = []
-                        .concat(sampleQuad({ x: 470, y: 492 }, { x: 565, y: 430 }, { x: 595, y: 448 }, 18))
-                        .concat(sampleQuad({ x: 595, y: 448 }, { x: 604, y: 508 }, { x: 484, y: 548 }, 18));
-                    const body = samplePolygon([
-                        { x: 262, y: 310 }, { x: 458, y: 310 },
-                        { x: 504, y: 542 }, { x: 490, y: 618 }, { x: 404, y: 618 },
-                        { x: 396, y: 522 }, { x: 324, y: 522 }, { x: 316, y: 618 },
-                        { x: 230, y: 618 }, { x: 216, y: 542 }
-                    ], 8);
-                    const earL = []
-                        .concat(sampleQuad({ x: 256, y: 168 }, { x: 118, y: 205 }, { x: 132, y: 345 }, 18))
-                        .concat(sampleQuad({ x: 132, y: 345 }, { x: 148, y: 405 }, { x: 206, y: 372 }, 14))
-                        .concat(sampleLine({ x: 206, y: 372 }, { x: 270, y: 320 }, 10))
-                        .concat(sampleLine({ x: 270, y: 320 }, { x: 256, y: 168 }, 10));
-                    const earR = []
-                        .concat(sampleQuad({ x: 464, y: 168 }, { x: 602, y: 205 }, { x: 588, y: 345 }, 18))
-                        .concat(sampleQuad({ x: 588, y: 345 }, { x: 572, y: 405 }, { x: 514, y: 372 }, 14))
-                        .concat(sampleLine({ x: 514, y: 372 }, { x: 450, y: 320 }, 10))
-                        .concat(sampleLine({ x: 450, y: 320 }, { x: 464, y: 168 }, 10));
-                    const head = sampleArc(360, 248, 148, 128, 0, Math.PI * 2, 52);
+                    const outerSilhouette = []
+                        // 左側自然下垂的軟萌狗耳朵
+                        .concat(sampleQuad({ x: 244, y: 158 }, { x: 154, y: 202 }, { x: 162, y: 318 }, 16))
+                        .concat(sampleQuad({ x: 162, y: 318 }, { x: 170, y: 368 }, { x: 216, y: 344 }, 12))
+                        // 左麻糬臉頰收進坐姿身體
+                        .concat(sampleQuad({ x: 216, y: 344 }, { x: 224, y: 374 }, { x: 254, y: 392 }, 10))
+                        .concat(sampleQuad({ x: 254, y: 392 }, { x: 214, y: 472 }, { x: 222, y: 564 }, 14))
+                        // 坐姿圓腳丫
+                        .concat(sampleQuad({ x: 222, y: 564 }, { x: 226, y: 626 }, { x: 294, y: 626 }, 12))
+                        .concat(sampleQuad({ x: 294, y: 626 }, { x: 334, y: 626 }, { x: 338, y: 592 }, 8))
+                        .concat(sampleLine({ x: 338, y: 592 }, { x: 382, y: 592 }, 6))
+                        .concat(sampleQuad({ x: 382, y: 592 }, { x: 386, y: 626 }, { x: 426, y: 626 }, 8))
+                        .concat(sampleQuad({ x: 426, y: 626 }, { x: 494, y: 626 }, { x: 498, y: 564 }, 12))
+                        // 搖搖翹尾巴無縫連貫
+                        .concat(sampleQuad({ x: 498, y: 564 }, { x: 502, y: 544 }, { x: 502, y: 530 }, 6))
+                        .concat(sampleQuad({ x: 502, y: 530 }, { x: 598, y: 502 }, { x: 590, y: 444 }, 14))
+                        .concat(sampleQuad({ x: 590, y: 444 }, { x: 582, y: 416 }, { x: 488, y: 468 }, 14))
+                        .concat(sampleQuad({ x: 488, y: 468 }, { x: 480, y: 426 }, { x: 466, y: 392 }, 10))
+                        // 右麻糬臉頰 -> 右貼臉垂耳 -> 圓潤頭頂
+                        .concat(sampleQuad({ x: 466, y: 392 }, { x: 496, y: 374 }, { x: 504, y: 344 }, 10))
+                        .concat(sampleQuad({ x: 504, y: 344 }, { x: 550, y: 368 }, { x: 558, y: 318 }, 12))
+                        .concat(sampleQuad({ x: 558, y: 318 }, { x: 566, y: 202 }, { x: 476, y: 158 }, 16))
+                        .concat(sampleQuad({ x: 476, y: 158 }, { x: 426, y: 106 }, { x: 360, y: 106 }, 16))
+                        .concat(sampleQuad({ x: 360, y: 106 }, { x: 294, y: 106 }, { x: 244, y: 158 }, 16));
 
-                    return [
-                        { id: 'tail', name: '小狗的尾巴', pts: tail, thumbColor: '#F4A261', occludeBg: false },
-                        { id: 'body', name: '小狗的身體', pts: body, thumbColor: '#FFD166', occludeBg: true },
-                        { id: 'earL', name: '左邊垂耳朵', pts: earL, thumbColor: '#F4A261', occludeBg: true },
-                        { id: 'earR', name: '右邊垂耳朵', pts: earR, thumbColor: '#F4A261', occludeBg: true },
-                        { id: 'head', name: '小狗的臉龐', pts: head, thumbColor: '#FFD166', occludeBg: true }
+                    const headZone = []
+                        .concat(sampleQuad({ x: 360, y: 106 }, { x: 444, y: 106 }, { x: 484, y: 180 }, 14))
+                        .concat(sampleQuad({ x: 484, y: 180 }, { x: 526, y: 274 }, { x: 488, y: 356 }, 14))
+                        .concat(sampleQuad({ x: 488, y: 356 }, { x: 446, y: 398 }, { x: 360, y: 398 }, 14))
+                        .concat(sampleQuad({ x: 360, y: 398 }, { x: 274, y: 398 }, { x: 232, y: 356 }, 14))
+                        .concat(sampleQuad({ x: 232, y: 356 }, { x: 194, y: 274 }, { x: 236, y: 180 }, 14))
+                        .concat(sampleQuad({ x: 236, y: 180 }, { x: 276, y: 106 }, { x: 360, y: 106 }, 14));
+
+                    const earLZone = []
+                        .concat(sampleQuad({ x: 244, y: 158 }, { x: 154, y: 202 }, { x: 162, y: 318 }, 16))
+                        .concat(sampleQuad({ x: 162, y: 318 }, { x: 170, y: 368 }, { x: 216, y: 344 }, 12))
+                        .concat(sampleQuad({ x: 216, y: 344 }, { x: 208, y: 256 }, { x: 244, y: 158 }, 14));
+
+                    const earRZone = []
+                        .concat(sampleQuad({ x: 476, y: 158 }, { x: 566, y: 202 }, { x: 558, y: 318 }, 16))
+                        .concat(sampleQuad({ x: 558, y: 318 }, { x: 550, y: 368 }, { x: 504, y: 344 }, 12))
+                        .concat(sampleQuad({ x: 504, y: 344 }, { x: 512, y: 256 }, { x: 476, y: 158 }, 14));
+
+                    const tailZone = []
+                        .concat(sampleQuad({ x: 488, y: 468 }, { x: 582, y: 416 }, { x: 590, y: 444 }, 14))
+                        .concat(sampleQuad({ x: 590, y: 444 }, { x: 598, y: 502 }, { x: 502, y: 530 }, 14));
+
+                    const collarZone = samplePolygon([
+                        { x: 262, y: 386 }, { x: 458, y: 386 }, { x: 448, y: 412 }, { x: 272, y: 412 }
+                    ], 8);
+
+                    const subZones = [
+                        { id: 'tail', name: '小狗尾巴', pts: tailZone, thumbColor: '#B45309' },
+                        { id: 'earL', name: '左邊垂耳', pts: earLZone, thumbColor: '#B45309' },
+                        { id: 'earR', name: '右邊垂耳', pts: earRZone, thumbColor: '#B45309' },
+                        { id: 'collar', name: '紅色小領圈', pts: collarZone, thumbColor: '#FF4757' },
+                        { id: 'head', name: '小狗麻糬臉', pts: headZone, thumbColor: '#FDE68A' }
                     ];
+
+                    const traceSteps = [
+                        { name: '可愛小狗輪廓', points: outerSilhouette, closed: true, isFeature: false },
+                        { name: '左邊水汪汪大眼', points: sampleArc(296, 246, 28, 28, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 296, cy: 246, r: 28 },
+                        { name: '右邊水汪汪大眼', points: sampleArc(424, 246, 28, 28, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 424, cy: 246, r: 28 },
+                        { name: '亮晶晶小黑鼻', points: sampleArc(360, 292, 22, 16, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'dogShinyNose', cx: 360, cy: 292, rx: 22, ry: 16 },
+                        {
+                            name: '開心吐小舌頭',
+                            points: sampleQuad({ x: 316, y: 320 }, { x: 338, y: 346 }, { x: 360, y: 320 }, 14)
+                                .concat(sampleQuad({ x: 360, y: 320 }, { x: 382, y: 346 }, { x: 404, y: 320 }, 14)),
+                            closed: false,
+                            isFeature: true,
+                            featureType: 'dogMouthTongue',
+                            tx: 360, ty: 334
+                        }
+                    ];
+
+                    const decorInk = (ctx) => {
+                        ctx.save();
+                        ctx.strokeStyle = '#2B3445';
+                        ctx.lineWidth = 7.5;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+
+                        // 自然貼臉垂耳折線（無任何眉毛）
+                        ctx.beginPath();
+                        ctx.moveTo(244, 160);
+                        ctx.quadraticCurveTo(212, 256, 218, 344);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.moveTo(476, 160);
+                        ctx.quadraticCurveTo(508, 256, 502, 344);
+                        ctx.stroke();
+
+                        // 紅色領圈與金色小吊牌
+                        ctx.beginPath();
+                        ctx.moveTo(264, 388);
+                        ctx.quadraticCurveTo(360, 418, 456, 388);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(360, 418, 17, 0, Math.PI * 2);
+                        ctx.fillStyle = '#FFD166';
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // 坐姿圓潤前小腳丫弧線
+                        ctx.beginPath();
+                        ctx.arc(306, 514, 32, Math.PI * 0.1, Math.PI * 1.15);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(414, 514, 32, -Math.PI * 0.15, Math.PI * 0.9);
+                        ctx.stroke();
+
+                        // 粉嫩腮紅
+                        ctx.fillStyle = 'rgba(255, 107, 157, 0.58)';
+                        ctx.beginPath();
+                        ctx.ellipse(248, 294, 22, 13, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.ellipse(472, 294, 22, 13, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    };
+
+                    return {
+                        baseThumbColor: '#FDE68A',
+                        outerSilhouette,
+                        subZones,
+                        traceSteps,
+                        decorInk
+                    };
                 }
 
+                // ---------------- 1. 🐱 招財萌萌貓 ----------------
                 if (themeIdx === 1) {
-                    // 🐱 萌萌小貓：活力蜜橘色頭與身體 + 粉紅尖耳
-                    const tail = []
-                        .concat(sampleQuad({ x: 470, y: 516 }, { x: 568, y: 498 }, { x: 554, y: 416 }, 16))
-                        .concat(sampleQuad({ x: 554, y: 416 }, { x: 544, y: 376 }, { x: 584, y: 382 }, 14))
-                        .concat(sampleQuad({ x: 584, y: 382 }, { x: 618, y: 392 }, { x: 604, y: 465 }, 16))
-                        .concat(sampleQuad({ x: 604, y: 465 }, { x: 586, y: 552 }, { x: 484, y: 564 }, 16));
-                    const body = samplePolygon([
-                        { x: 266, y: 320 }, { x: 454, y: 320 },
-                        { x: 494, y: 564 }, { x: 482, y: 618 }, { x: 398, y: 618 },
-                        { x: 390, y: 522 }, { x: 330, y: 522 }, { x: 322, y: 618 },
-                        { x: 238, y: 618 }, { x: 226, y: 564 }
+                    const outerSilhouette = []
+                        .concat(sampleQuad({ x: 204, y: 202 }, { x: 186, y: 94 }, { x: 238, y: 92 }, 14))
+                        .concat(sampleQuad({ x: 238, y: 92 }, { x: 282, y: 92 }, { x: 312, y: 146 }, 12))
+                        .concat(sampleQuad({ x: 312, y: 146 }, { x: 360, y: 136 }, { x: 408, y: 146 }, 12))
+                        .concat(sampleQuad({ x: 408, y: 146 }, { x: 438, y: 92 }, { x: 482, y: 92 }, 12))
+                        .concat(sampleQuad({ x: 482, y: 92 }, { x: 534, y: 94 }, { x: 516, y: 202 }, 14))
+                        .concat(sampleQuad({ x: 516, y: 202 }, { x: 558, y: 274 }, { x: 512, y: 362 }, 16))
+                        .concat(sampleQuad({ x: 512, y: 362 }, { x: 576, y: 374 }, { x: 572, y: 430 }, 12))
+                        .concat(sampleQuad({ x: 572, y: 430 }, { x: 568, y: 472 }, { x: 512, y: 470 }, 10))
+                        .concat(sampleQuad({ x: 512, y: 470 }, { x: 522, y: 502 }, { x: 524, y: 530 }, 8))
+                        .concat(sampleQuad({ x: 524, y: 530 }, { x: 616, y: 512 }, { x: 604, y: 436 }, 16))
+                        .concat(sampleQuad({ x: 604, y: 436 }, { x: 594, y: 392 }, { x: 632, y: 398 }, 12))
+                        .concat(sampleQuad({ x: 632, y: 398 }, { x: 662, y: 406 }, { x: 646, y: 484 }, 16))
+                        .concat(sampleQuad({ x: 646, y: 484 }, { x: 626, y: 568 }, { x: 514, y: 578 }, 16))
+                        .concat(sampleQuad({ x: 514, y: 578 }, { x: 502, y: 630 }, { x: 436, y: 630 }, 12))
+                        .concat(sampleQuad({ x: 436, y: 630 }, { x: 396, y: 630 }, { x: 392, y: 602 }, 8))
+                        .concat(sampleLine({ x: 392, y: 602 }, { x: 328, y: 602 }, 8))
+                        .concat(sampleQuad({ x: 328, y: 602 }, { x: 324, y: 630 }, { x: 284, y: 630 }, 8))
+                        .concat(sampleQuad({ x: 284, y: 630 }, { x: 218, y: 630 }, { x: 208, y: 570 }, 12))
+                        .concat(sampleQuad({ x: 208, y: 570 }, { x: 194, y: 520 }, { x: 208, y: 470 }, 10))
+                        .concat(sampleQuad({ x: 208, y: 470 }, { x: 146, y: 468 }, { x: 144, y: 416 }, 12))
+                        .concat(sampleQuad({ x: 144, y: 416 }, { x: 142, y: 360 }, { x: 208, y: 362 }, 12))
+                        .concat(sampleQuad({ x: 208, y: 362 }, { x: 162, y: 274 }, { x: 204, y: 202 }, 16));
+
+                    const innerEarL = samplePolygon([{ x: 226, y: 184 }, { x: 236, y: 120 }, { x: 290, y: 158 }], 10);
+                    const innerEarR = samplePolygon([{ x: 494, y: 184 }, { x: 484, y: 120 }, { x: 430, y: 158 }], 10);
+                    const pawL = sampleArc(262, 584, 42, 38, 0, Math.PI * 2, 28);
+                    const pawR = sampleArc(458, 584, 42, 38, 0, Math.PI * 2, 28);
+                    const bellCollar = samplePolygon([
+                        { x: 244, y: 374 }, { x: 476, y: 374 }, { x: 462, y: 404 }, { x: 258, y: 404 }
                     ], 8);
-                    const earL = samplePolygon([{ x: 222, y: 215 }, { x: 204, y: 84 }, { x: 322, y: 152 }], 14);
-                    const earR = samplePolygon([{ x: 498, y: 215 }, { x: 516, y: 84 }, { x: 398, y: 152 }], 14);
-                    const head = sampleArc(360, 260, 148, 124, 0, Math.PI * 2, 52);
 
-                    return [
-                        { id: 'tail', name: '小貓的尾巴', pts: tail, thumbColor: '#FF9F43', occludeBg: false },
-                        { id: 'body', name: '小貓的身體', pts: body, thumbColor: '#FF9F43', occludeBg: true },
-                        { id: 'earL', name: '左邊尖耳朵', pts: earL, thumbColor: '#FF8FA3', occludeBg: false },
-                        { id: 'earR', name: '右邊尖耳朵', pts: earR, thumbColor: '#FF8FA3', occludeBg: false },
-                        { id: 'head', name: '小貓的臉龐', pts: head, thumbColor: '#FF9F43', occludeBg: true }
+                    const subZones = [
+                        { id: 'innerEarL', name: '左邊粉紅內耳', pts: innerEarL, thumbColor: '#FF6B9D' },
+                        { id: 'innerEarR', name: '右邊粉紅內耳', pts: innerEarR, thumbColor: '#FF6B9D' },
+                        { id: 'bellCollar', name: '招財紅項圈', pts: bellCollar, thumbColor: '#FF4757' },
+                        { id: 'pawL', name: '左邊小肉球腳', pts: pawL, thumbColor: '#FFE5EC' },
+                        { id: 'pawR', name: '右邊小肉球腳', pts: pawR, thumbColor: '#FFE5EC' }
                     ];
+
+                    const traceSteps = [
+                        { name: '招財萌萌貓輪廓', points: outerSilhouette, closed: true, isFeature: false },
+                        { name: '左邊閃亮貓眼', points: sampleArc(292, 250, 27, 27, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 292, cy: 250, r: 27 },
+                        { name: '右邊閃亮貓眼', points: sampleArc(428, 250, 27, 27, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 428, cy: 250, r: 27 },
+                        { name: '粉紅小鼻子', points: samplePolygon([{ x: 344, y: 286 }, { x: 376, y: 286 }, { x: 360, y: 306 }], 10), closed: true, isFeature: true, featureType: 'pinkNose' },
+                        {
+                            name: '微笑貓咪嘴',
+                            points: sampleQuad({ x: 318, y: 318 }, { x: 339, y: 344 }, { x: 360, y: 318 }, 14)
+                                .concat(sampleQuad({ x: 360, y: 318 }, { x: 381, y: 344 }, { x: 402, y: 318 }, 14)),
+                            closed: false,
+                            isFeature: true,
+                            featureType: 'dogMouthTongue',
+                            tx: 360, ty: 334
+                        }
+                    ];
+
+                    const decorInk = (ctx) => {
+                        ctx.save();
+                        ctx.strokeStyle = '#2B3445';
+                        ctx.lineWidth = 7;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+
+                        [innerEarL, innerEarR].forEach(poly => {
+                            ctx.beginPath();
+                            poly.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+                            ctx.closePath();
+                            ctx.stroke();
+                        });
+
+                        [
+                            [[168, 266], [218, 274]], [[162, 294], [216, 294]], [[168, 322], [218, 314]],
+                            [[552, 266], [502, 274]], [[558, 294], [504, 294]], [[552, 322], [502, 314]]
+                        ].forEach(([a, b]) => {
+                            ctx.beginPath();
+                            ctx.moveTo(a[0], a[1]);
+                            ctx.lineTo(b[0], b[1]);
+                            ctx.stroke();
+                        });
+
+                        ctx.beginPath();
+                        ctx.moveTo(244, 376);
+                        ctx.quadraticCurveTo(360, 412, 476, 376);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(360, 412, 22, 0, Math.PI * 2);
+                        ctx.fillStyle = '#FFD166';
+                        ctx.fill();
+                        ctx.stroke();
+
+                        [262, 458].forEach(px => {
+                            ctx.beginPath();
+                            ctx.arc(px, 584, 38, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.fillStyle = '#FF6B9D';
+                            ctx.beginPath();
+                            ctx.arc(px, 590, 14, 0, Math.PI * 2);
+                            ctx.fill();
+                            [-14, 0, 14].forEach(dx => {
+                                ctx.beginPath();
+                                ctx.arc(px + dx, 568 + Math.abs(dx) * 0.25, 5.5, 0, Math.PI * 2);
+                                ctx.fill();
+                            });
+                        });
+
+                        ctx.fillStyle = 'rgba(255, 107, 157, 0.55)';
+                        ctx.beginPath();
+                        ctx.ellipse(244, 296, 22, 13, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.ellipse(476, 296, 22, 13, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    };
+
+                    return {
+                        baseThumbColor: '#FFF0F3',
+                        outerSilhouette,
+                        subZones,
+                        traceSteps,
+                        decorInk
+                    };
                 }
 
+                // ---------------- 2. 🐑 蓬蓬小綿羊（皇冠＋雲朵羊毛頭罩＋正面粉嫩圓臉＋無穿線小羊蹄） ----------------
                 if (themeIdx === 2) {
-                    // 🐑 蓬蓬小綿羊：雲朵藍白蓬鬆羊毛 + 粉嫩杏桃臉 + 深灰小羊腿
-                    const leg1 = samplePolygon([{ x: 338, y: 425 }, { x: 374, y: 425 }, { x: 374, y: 612 }, { x: 338, y: 612 }], 8);
-                    const leg2 = samplePolygon([{ x: 406, y: 430 }, { x: 442, y: 430 }, { x: 442, y: 616 }, { x: 406, y: 616 }], 8);
-                    const leg3 = samplePolygon([{ x: 492, y: 430 }, { x: 528, y: 430 }, { x: 528, y: 616 }, { x: 492, y: 616 }], 8);
-                    const leg4 = samplePolygon([{ x: 556, y: 425 }, { x: 592, y: 425 }, { x: 592, y: 612 }, { x: 556, y: 612 }], 8);
+                    const outerSilhouette = []
+                        .concat(samplePolygon([
+                            { x: 306, y: 138 }, { x: 294, y: 74 }, { x: 334, y: 102 },
+                            { x: 360, y: 62 }, { x: 386, y: 102 }, { x: 426, y: 74 }, { x: 414, y: 138 }
+                        ], 8))
+                        .concat(sampleArc(468, 158, 52, 42, Math.PI * 1.25, Math.PI * 1.98, 10))
+                        .concat(sampleArc(528, 214, 48, 48, Math.PI * 1.55, Math.PI * 2.15, 10))
+                        .concat(sampleQuad({ x: 548, y: 256 }, { x: 628, y: 250 }, { x: 624, y: 286 }, 12))
+                        .concat(sampleQuad({ x: 624, y: 286 }, { x: 620, y: 318 }, { x: 542, y: 312 }, 12))
+                        .concat(sampleArc(534, 366, 46, 46, -Math.PI * 0.35, Math.PI * 0.35, 10))
+                        .concat(sampleArc(528, 456, 52, 52, -Math.PI * 0.32, Math.PI * 0.42, 12))
+                        .concat(sampleArc(476, 528, 48, 42, -Math.PI * 0.05, Math.PI * 0.58, 10))
+                        .concat(sampleLine({ x: 444, y: 556 }, { x: 448, y: 624 }, 8))
+                        .concat(sampleQuad({ x: 448, y: 624 }, { x: 414, y: 636 }, { x: 382, y: 624 }, 10))
+                        .concat(sampleLine({ x: 382, y: 624 }, { x: 386, y: 562 }, 8))
+                        .concat(sampleLine({ x: 386, y: 562 }, { x: 334, y: 562 }, 6))
+                        .concat(sampleLine({ x: 334, y: 562 }, { x: 338, y: 624 }, 8))
+                        .concat(sampleQuad({ x: 338, y: 624 }, { x: 306, y: 636 }, { x: 272, y: 624 }, 10))
+                        .concat(sampleLine({ x: 272, y: 624 }, { x: 276, y: 556 }, 8))
+                        .concat(sampleArc(244, 528, 48, 42, Math.PI * 0.42, Math.PI * 1.05, 10))
+                        .concat(sampleArc(192, 456, 52, 52, Math.PI * 0.58, Math.PI * 1.32, 12))
+                        .concat(sampleArc(186, 366, 46, 46, Math.PI * 0.65, Math.PI * 1.35, 10))
+                        .concat(sampleQuad({ x: 178, y: 312 }, { x: 100, y: 318 }, { x: 96, y: 286 }, 12))
+                        .concat(sampleQuad({ x: 96, y: 286 }, { x: 92, y: 250 }, { x: 172, y: 256 }, 12))
+                        .concat(sampleArc(192, 214, 48, 48, Math.PI * 0.85, Math.PI * 1.45, 10))
+                        .concat(sampleArc(252, 158, 52, 42, Math.PI * 1.02, Math.PI * 1.75, 10));
 
-                    const wool = []
-                        .concat(sampleArc(325, 220, 62, 52, Math.PI * 0.95, Math.PI * 1.92, 12))
-                        .concat(sampleArc(425, 192, 68, 56, Math.PI * 1.05, Math.PI * 1.92, 12))
-                        .concat(sampleArc(525, 208, 66, 56, Math.PI * 1.10, Math.PI * 1.95, 12))
-                        .concat(sampleArc(604, 272, 60, 58, Math.PI * 1.40, Math.PI * 2.22, 12))
-                        .concat(sampleArc(616, 365, 58, 58, Math.PI * 1.80, Math.PI * 2.52, 12))
-                        .concat(sampleArc(566, 438, 60, 46, Math.PI * 0.05, Math.PI * 0.88, 10))
-                        .concat(sampleArc(466, 448, 64, 46, Math.PI * 0.08, Math.PI * 0.92, 10))
-                        .concat(sampleArc(366, 438, 60, 46, Math.PI * 0.12, Math.PI * 0.95, 10))
-                        .concat(sampleArc(292, 345, 54, 68, Math.PI * 0.55, Math.PI * 1.38, 12));
+                    const sheepFace = sampleArc(360, 290, 128, 108, 0, Math.PI * 2, 48);
+                    const crownZone = samplePolygon([
+                        { x: 306, y: 138 }, { x: 294, y: 74 }, { x: 334, y: 102 },
+                        { x: 360, y: 62 }, { x: 386, y: 102 }, { x: 426, y: 74 }, { x: 414, y: 138 }
+                    ], 8);
 
-                    const earL = []
-                        .concat(sampleQuad({ x: 152, y: 280 }, { x: 82, y: 274 }, { x: 84, y: 300 }, 12))
-                        .concat(sampleQuad({ x: 84, y: 300 }, { x: 86, y: 324 }, { x: 156, y: 316 }, 12));
-                    const earR = []
-                        .concat(sampleQuad({ x: 302, y: 280 }, { x: 372, y: 274 }, { x: 370, y: 300 }, 12))
-                        .concat(sampleQuad({ x: 370, y: 300 }, { x: 368, y: 324 }, { x: 298, y: 316 }, 12));
-                    const head = sampleArc(227, 322, 86, 96, 0, Math.PI * 2, 48);
-
-                    return [
-                        { id: 'leg1', name: '第一隻小羊腿', pts: leg1, thumbColor: '#6C757D', occludeBg: false },
-                        { id: 'leg2', name: '第二隻小羊腿', pts: leg2, thumbColor: '#6C757D', occludeBg: false },
-                        { id: 'leg3', name: '第三隻小羊腿', pts: leg3, thumbColor: '#6C757D', occludeBg: false },
-                        { id: 'leg4', name: '第四隻小羊腿', pts: leg4, thumbColor: '#6C757D', occludeBg: false },
-                        { id: 'wool', name: '蓬蓬羊毛身體', pts: wool, thumbColor: '#E0F4FF', occludeBg: true },
-                        { id: 'earL', name: '左邊小羊耳', pts: earL, thumbColor: '#FFCCD5', occludeBg: false },
-                        { id: 'earR', name: '右邊小羊耳', pts: earR, thumbColor: '#FFCCD5', occludeBg: false },
-                        { id: 'head', name: '綿羊的臉龐', pts: head, thumbColor: '#FFCCD5', occludeBg: true }
+                    const subZones = [
+                        { id: 'crown', name: '金色小皇冠', pts: crownZone, thumbColor: '#FFD166' },
+                        { id: 'sheepFace', name: '綿羊粉嫩臉龐', pts: sheepFace, thumbColor: '#FFE5EC' }
                     ];
+
+                    const traceSteps = [
+                        { name: '蓬蓬小綿羊輪廓', points: outerSilhouette, closed: true, isFeature: false },
+                        { name: '圓圓可愛羊臉', points: sheepFace, closed: true, isFeature: false },
+                        { name: '左邊水汪汪大眼', points: sampleArc(304, 276, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 304, cy: 276, r: 25 },
+                        { name: '右邊水汪汪大眼', points: sampleArc(416, 276, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 416, cy: 276, r: 25 },
+                        {
+                            name: '微笑小舌頭',
+                            points: sampleQuad({ x: 326, y: 332 }, { x: 343, y: 356 }, { x: 360, y: 334 }, 14)
+                                .concat(sampleQuad({ x: 360, y: 334 }, { x: 377, y: 356 }, { x: 394, y: 332 }, 14)),
+                            closed: false,
+                            isFeature: true,
+                            featureType: 'dogMouthTongue',
+                            tx: 360, ty: 346
+                        }
+                    ];
+
+                    const decorInk = (ctx) => {
+                        ctx.save();
+                        ctx.strokeStyle = '#2B3445';
+                        ctx.lineWidth = 7;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+
+                        ctx.beginPath();
+                        ctx.arc(312, 198, 34, Math.PI * 0.1, Math.PI * 0.9);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(360, 194, 36, Math.PI * 0.1, Math.PI * 0.9);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(408, 198, 34, Math.PI * 0.1, Math.PI * 0.9);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(360, 422, 16, 0, Math.PI * 2);
+                        ctx.fillStyle = '#FFD166';
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#FF6B9D';
+                        ctx.beginPath();
+                        ctx.ellipse(360, 314, 12, 8, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = 'rgba(255, 107, 157, 0.55)';
+                        ctx.beginPath();
+                        ctx.ellipse(264, 316, 20, 12, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.beginPath();
+                        ctx.ellipse(456, 316, 20, 12, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    };
+
+                    return {
+                        baseThumbColor: '#FFFFFF',
+                        outerSilhouette,
+                        subZones,
+                        traceSteps,
+                        decorInk
+                    };
                 }
 
+                // ---------------- 3. 🦈 微笑小鯊魚（圓潤無縫背鰭/胸鰭/尾鰭＋腮紅＋大微笑） ----------------
                 if (themeIdx === 3) {
-                    // 🦈 微笑小鯊魚：海洋晴空藍魚身 + 深海藍魚鰭（底部曲線加寬包覆嘴角不露白）
-                    const tail = [
-                        ...sampleLine({ x: 554, y: 338 }, { x: 678, y: 234 }, 14),
-                        ...sampleQuad({ x: 678, y: 234 }, { x: 644, y: 355 }, { x: 678, y: 476 }, 18),
-                        ...sampleLine({ x: 678, y: 476 }, { x: 554, y: 372 }, 14)
-                    ];
-                    const dorsal = []
-                        .concat(sampleQuad({ x: 310, y: 268 }, { x: 360, y: 120 }, { x: 448, y: 128 }, 16))
-                        .concat(sampleQuad({ x: 448, y: 128 }, { x: 420, y: 204 }, { x: 434, y: 274 }, 14))
-                        .concat(sampleLine({ x: 434, y: 274 }, { x: 310, y: 268 }, 10));
-                    const body = []
-                        .concat(sampleQuad({ x: 74, y: 360 }, { x: 260, y: 200 }, { x: 584, y: 342 }, 30))
-                        .concat(sampleLine({ x: 584, y: 342 }, { x: 584, y: 368 }, 4))
-                        .concat(sampleQuad({ x: 584, y: 368 }, { x: 260, y: 536 }, { x: 74, y: 360 }, 30));
-                    const pectoral = []
-                        .concat(sampleQuad({ x: 326, y: 426 }, { x: 372, y: 522 }, { x: 342, y: 568 }, 16))
-                        .concat(sampleQuad({ x: 342, y: 568 }, { x: 288, y: 538 }, { x: 286, y: 430 }, 16))
-                        .concat(sampleLine({ x: 286, y: 430 }, { x: 326, y: 426 }, 8));
+                    const outerSilhouette = []
+                        .concat(sampleQuad({ x: 76, y: 360 }, { x: 170, y: 238 }, { x: 318, y: 236 }, 22))
+                        .concat(sampleQuad({ x: 318, y: 236 }, { x: 368, y: 112 }, { x: 446, y: 122 }, 16))
+                        .concat(sampleQuad({ x: 446, y: 122 }, { x: 424, y: 194 }, { x: 432, y: 252 }, 14))
+                        .concat(sampleQuad({ x: 432, y: 252 }, { x: 505, y: 274 }, { x: 556, y: 326 }, 14))
+                        .concat(sampleLine({ x: 556, y: 326 }, { x: 668, y: 228 }, 14))
+                        .concat(sampleQuad({ x: 668, y: 228 }, { x: 634, y: 356 }, { x: 668, y: 484 }, 18))
+                        .concat(sampleLine({ x: 668, y: 484 }, { x: 556, y: 386 }, 14))
+                        .concat(sampleQuad({ x: 556, y: 386 }, { x: 472, y: 452 }, { x: 358, y: 474 }, 16))
+                        .concat(sampleQuad({ x: 358, y: 474 }, { x: 382, y: 556 }, { x: 344, y: 584 }, 14))
+                        .concat(sampleQuad({ x: 344, y: 584 }, { x: 294, y: 562 }, { x: 288, y: 474 }, 14))
+                        .concat(sampleQuad({ x: 288, y: 474 }, { x: 162, y: 462 }, { x: 76, y: 360 }, 22));
 
-                    return [
-                        { id: 'tail', name: '鯊魚尾鰭', pts: tail, thumbColor: '#277DA1', occludeBg: false },
-                        { id: 'dorsal', name: '鯊魚背鰭', pts: dorsal, thumbColor: '#277DA1', occludeBg: false },
-                        { id: 'body', name: '鯊魚身體', pts: body, thumbColor: '#4EA8DE', occludeBg: true },
-                        { id: 'pectoral', name: '鯊魚側鰭', pts: pectoral, thumbColor: '#277DA1', occludeBg: true }
+                    const dorsalZone = []
+                        .concat(sampleQuad({ x: 318, y: 236 }, { x: 368, y: 112 }, { x: 446, y: 122 }, 16))
+                        .concat(sampleQuad({ x: 446, y: 122 }, { x: 424, y: 194 }, { x: 432, y: 252 }, 14))
+                        .concat(sampleLine({ x: 432, y: 252 }, { x: 318, y: 236 }, 10));
+                    const tailZone = [
+                        ...sampleLine({ x: 556, y: 326 }, { x: 668, y: 228 }, 14),
+                        ...sampleQuad({ x: 668, y: 228 }, { x: 634, y: 356 }, { x: 668, y: 484 }, 18),
+                        ...sampleLine({ x: 668, y: 484 }, { x: 556, y: 386 }, 14)
                     ];
+                    const flipperZone = []
+                        .concat(sampleQuad({ x: 358, y: 474 }, { x: 382, y: 556 }, { x: 344, y: 584 }, 14))
+                        .concat(sampleQuad({ x: 344, y: 584 }, { x: 294, y: 562 }, { x: 288, y: 474 }, 14))
+                        .concat(sampleLine({ x: 288, y: 474 }, { x: 358, y: 474 }, 8));
+
+                    const subZones = [
+                        { id: 'dorsal', name: '鯊魚背鰭', pts: dorsalZone, thumbColor: '#1E90FF' },
+                        { id: 'tail', name: '鯊魚尾鰭', pts: tailZone, thumbColor: '#1E90FF' },
+                        { id: 'flipper', name: '鯊魚側鰭', pts: flipperZone, thumbColor: '#1E90FF' }
+                    ];
+
+                    const traceSteps = [
+                        { name: '微笑小鯊魚輪廓', points: outerSilhouette, closed: true, isFeature: false },
+                        { name: '閃亮大眼睛', points: sampleArc(196, 314, 28, 28, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'sparkleEye', cx: 196, cy: 314, r: 28 },
+                        { name: '開心大微笑', points: sampleQuad({ x: 142, y: 374 }, { x: 218, y: 432 }, { x: 298, y: 380 }, 26), closed: false, isFeature: true, featureType: 'smile' }
+                    ];
+
+                    const decorInk = (ctx) => {
+                        ctx.save();
+                        ctx.strokeStyle = '#2B3445';
+                        ctx.lineWidth = 7;
+                        ctx.lineCap = 'round';
+                        [342, 366, 390].forEach(gx => {
+                            ctx.beginPath();
+                            ctx.arc(gx, 344, 26, -Math.PI * 0.25, Math.PI * 0.25);
+                            ctx.stroke();
+                        });
+                        ctx.fillStyle = 'rgba(255, 107, 157, 0.58)';
+                        ctx.beginPath();
+                        ctx.ellipse(166, 356, 20, 12, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    };
+
+                    return {
+                        baseThumbColor: '#60A5FA',
+                        outerSilhouette,
+                        subZones,
+                        traceSteps,
+                        decorInk
+                    };
                 }
 
+                // ---------------- 4. 🚗 嘟嘟小汽車（拱形輪拱底盤＋乾淨無穿線前後輪＋微笑車燈臉） ----------------
                 if (themeIdx === 4) {
-                    // 🚗 嘟嘟小汽車：亮眼草莓紅車身 + 天藍車窗 + 深灰大輪胎
-                    const carBody = []
-                        .concat(sampleQuad({ x: 222, y: 330 }, { x: 268, y: 190 }, { x: 400, y: 190 }, 16))
-                        .concat(sampleQuad({ x: 400, y: 190 }, { x: 516, y: 190 }, { x: 556, y: 330 }, 16))
-                        .concat(sampleQuad({ x: 556, y: 330 }, { x: 656, y: 346 }, { x: 656, y: 486 }, 14))
-                        .concat(sampleLine({ x: 656, y: 486 }, { x: 575, y: 486 }, 6))
-                        .concat(sampleArc(505, 486, 70, 70, 0, Math.PI, 18))
-                        .concat(sampleLine({ x: 435, y: 486 }, { x: 305, y: 486 }, 8))
-                        .concat(sampleArc(235, 486, 70, 70, 0, Math.PI, 18))
-                        .concat(sampleLine({ x: 165, y: 486 }, { x: 94, y: 486 }, 6))
-                        .concat(sampleQuad({ x: 94, y: 486 }, { x: 94, y: 346 }, { x: 222, y: 330 }, 14));
-                    const windowPts = []
-                        .concat(sampleQuad({ x: 252, y: 322 }, { x: 288, y: 218 }, { x: 398, y: 218 }, 14))
-                        .concat(sampleQuad({ x: 398, y: 218 }, { x: 492, y: 218 }, { x: 526, y: 322 }, 14))
-                        .concat(sampleLine({ x: 526, y: 322 }, { x: 252, y: 322 }, 10));
-                    const wheelRear = sampleArc(235, 486, 66, 66, 0, Math.PI * 2, 36);
-                    const wheelFront = sampleArc(505, 486, 66, 66, 0, Math.PI * 2, 36);
+                    const outerSilhouette = []
+                        .concat(sampleQuad({ x: 212, y: 326 }, { x: 264, y: 176 }, { x: 396, y: 176 }, 18))
+                        .concat(sampleQuad({ x: 396, y: 176 }, { x: 518, y: 176 }, { x: 562, y: 326 }, 18))
+                        .concat(sampleQuad({ x: 562, y: 326 }, { x: 664, y: 342 }, { x: 664, y: 486 }, 16))
+                        .concat(sampleLine({ x: 664, y: 486 }, { x: 574, y: 486 }, 6))
+                        .concat(sampleArc(504, 486, 70, 70, 0, Math.PI, 20))
+                        .concat(sampleArc(504, 486, 70, 70, Math.PI, Math.PI * 2, 20))
+                        .concat(sampleArc(504, 486, 70, 70, 0, Math.PI, 20))
+                        .concat(sampleLine({ x: 434, y: 486 }, { x: 306, y: 486 }, 8))
+                        .concat(sampleArc(236, 486, 70, 70, 0, Math.PI, 20))
+                        .concat(sampleArc(236, 486, 70, 70, Math.PI, Math.PI * 2, 20))
+                        .concat(sampleArc(236, 486, 70, 70, 0, Math.PI, 20))
+                        .concat(sampleLine({ x: 166, y: 486 }, { x: 86, y: 486 }, 6))
+                        .concat(sampleQuad({ x: 86, y: 486 }, { x: 86, y: 342 }, { x: 212, y: 326 }, 16));
 
-                    return [
-                        { id: 'carBody', name: '小汽車車身', pts: carBody, thumbColor: '#FF595E', occludeBg: false },
-                        { id: 'window', name: '小汽車車窗', pts: windowPts, thumbColor: '#90E0EF', occludeBg: true },
-                        { id: 'wheelRear', name: '後面大輪胎', pts: wheelRear, thumbColor: '#495057', occludeBg: true },
-                        { id: 'wheelFront', name: '前面大輪胎', pts: wheelFront, thumbColor: '#495057', occludeBg: true }
+                    const windowZone = []
+                        .concat(sampleQuad({ x: 248, y: 318 }, { x: 286, y: 208 }, { x: 394, y: 208 }, 16))
+                        .concat(sampleQuad({ x: 394, y: 208 }, { x: 492, y: 208 }, { x: 528, y: 318 }, 16))
+                        .concat(sampleLine({ x: 528, y: 318 }, { x: 248, y: 318 }, 10));
+                    const wheelRearZone = sampleArc(236, 486, 70, 70, 0, Math.PI * 2, 36);
+                    const wheelFrontZone = sampleArc(504, 486, 70, 70, 0, Math.PI * 2, 36);
+
+                    const subZones = [
+                        { id: 'window', name: '天空藍車窗', pts: windowZone, thumbColor: '#90E0EF' },
+                        { id: 'wheelRear', name: '後面大輪胎', pts: wheelRearZone, thumbColor: '#475569' },
+                        { id: 'wheelFront', name: '前面大輪胎', pts: wheelFrontZone, thumbColor: '#475569' }
                     ];
+
+                    const traceSteps = [
+                        { name: '嘟嘟小汽車外框', points: outerSilhouette, closed: true, isFeature: false },
+                        { name: '寬寬大車窗', points: windowZone, closed: true, isFeature: false },
+                        { name: '閃亮大車燈', points: sampleArc(608, 384, 28, 28, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'headlight', cx: 608, cy: 384, r: 28 },
+                        { name: '微笑保險桿', points: sampleQuad({ x: 568, y: 432 }, { x: 604, y: 458 }, { x: 636, y: 432 }, 18), closed: false, isFeature: true, featureType: 'smile' }
+                    ];
+
+                    const decorInk = (ctx) => {
+                        ctx.save();
+                        [236, 504].forEach(wx => {
+                            ctx.save();
+                            ctx.globalCompositeOperation = 'destination-out';
+                            ctx.beginPath();
+                            ctx.arc(wx, 486, 68, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+
+                            ctx.strokeStyle = '#2B3445';
+                            ctx.lineWidth = 8;
+                            ctx.beginPath();
+                            ctx.arc(wx, 486, 70, 0, Math.PI * 2);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.arc(wx, 486, 28, 0, Math.PI * 2);
+                            ctx.fillStyle = '#F8FAFC';
+                            ctx.fill();
+                            ctx.stroke();
+                        });
+                        ctx.strokeStyle = '#2B3445';
+                        ctx.lineWidth = 8;
+                        ctx.beginPath();
+                        ctx.moveTo(392, 208);
+                        ctx.lineTo(392, 318);
+                        ctx.stroke();
+                        ctx.restore();
+                    };
+
+                    return {
+                        baseThumbColor: '#FF4757',
+                        outerSilhouette,
+                        subZones,
+                        traceSteps,
+                        decorInk
+                    };
                 }
 
-                // 🌈 彩虹太陽：紅(#FF595E)、黃(#FFCA3A)、藍(#4EA8DE)三道彩虹 + 金黃太陽(#FFD166) + 白雲(#FFFFFF)
+                // ---------------- 5. 🌈 彩虹太陽（右上方微笑小太陽＋8根圓潤水滴光芒＋三道彩虹＋蓬鬆白雲） ----------------
+                const rCx = 315, rCy = 520;
                 const bandOuter = []
-                    .concat(sampleArc(360, 490, 276, 276, Math.PI, Math.PI * 2, 40))
-                    .concat(sampleArc(360, 490, 232, 232, Math.PI * 2, Math.PI, 40));
+                    .concat(sampleArc(rCx, rCy, 256, 256, Math.PI * 1.02, Math.PI * 1.94, 38))
+                    .concat(sampleArc(rCx, rCy, 212, 212, Math.PI * 1.94, Math.PI * 1.02, 38));
                 const bandMid = []
-                    .concat(sampleArc(360, 490, 232, 232, Math.PI, Math.PI * 2, 38))
-                    .concat(sampleArc(360, 490, 188, 188, Math.PI * 2, Math.PI, 38));
+                    .concat(sampleArc(rCx, rCy, 212, 212, Math.PI * 1.02, Math.PI * 1.94, 36))
+                    .concat(sampleArc(rCx, rCy, 168, 168, Math.PI * 1.94, Math.PI * 1.02, 36));
                 const bandInner = []
-                    .concat(sampleArc(360, 490, 188, 188, Math.PI, Math.PI * 2, 36))
-                    .concat(sampleArc(360, 490, 144, 144, Math.PI * 2, Math.PI, 36));
-                const sunCircle = sampleArc(360, 412, 76, 76, 0, Math.PI * 2, 44);
+                    .concat(sampleArc(rCx, rCy, 168, 168, Math.PI * 1.02, Math.PI * 1.94, 34))
+                    .concat(sampleArc(rCx, rCy, 124, 124, Math.PI * 1.94, Math.PI * 1.02, 34));
+
+                const sunCx = 548, sunCy = 204, sunR = 76;
+                const sunCircle = sampleArc(sunCx, sunCy, sunR, sunR, 0, Math.PI * 2, 44);
+
+                const sunRays = [];
+                const rayCount = 8;
+                for (let i = 0; i < rayCount; i++) {
+                    const ang = (Math.PI * 2 * i) / rayCount - Math.PI / 2;
+                    const perp = ang + Math.PI / 2;
+                    const baseR = sunR + 12;
+                    const tipR = sunR + 46;
+                    const halfW = 14;
+                    const b1 = {
+                        x: sunCx + Math.cos(ang) * baseR + Math.cos(perp) * halfW,
+                        y: sunCy + Math.sin(ang) * baseR + Math.sin(perp) * halfW
+                    };
+                    const b2 = {
+                        x: sunCx + Math.cos(ang) * baseR - Math.cos(perp) * halfW,
+                        y: sunCy + Math.sin(ang) * baseR - Math.sin(perp) * halfW
+                    };
+                    const tip = {
+                        x: sunCx + Math.cos(ang) * tipR,
+                        y: sunCy + Math.sin(ang) * tipR
+                    };
+                    const rayPts = []
+                        .concat(sampleLine(b1, b2, 6))
+                        .concat(sampleQuad(b2, { x: tip.x - Math.cos(perp) * 4, y: tip.y - Math.sin(perp) * 4 }, tip, 8))
+                        .concat(sampleQuad(tip, { x: tip.x + Math.cos(perp) * 4, y: tip.y + Math.sin(perp) * 4 }, b1, 8));
+                    sunRays.push(rayPts);
+                }
 
                 const cloudLeft = []
-                    .concat(sampleArc(96, 488, 42, 36, Math.PI * 0.72, Math.PI * 1.92, 12))
-                    .concat(sampleArc(152, 474, 48, 42, Math.PI * 1.05, Math.PI * 1.95, 12))
-                    .concat(sampleArc(208, 488, 42, 36, Math.PI * 1.08, Math.PI * 2.28, 12))
-                    .concat(sampleLine({ x: 242, y: 516 }, { x: 62, y: 516 }, 10));
+                    .concat(sampleArc(84, 520, 42, 36, Math.PI * 0.72, Math.PI * 1.92, 12))
+                    .concat(sampleArc(140, 504, 48, 42, Math.PI * 1.05, Math.PI * 1.95, 12))
+                    .concat(sampleArc(196, 520, 42, 36, Math.PI * 1.08, Math.PI * 2.28, 12))
+                    .concat(sampleLine({ x: 230, y: 548 }, { x: 50, y: 548 }, 10));
 
                 const cloudRight = []
-                    .concat(sampleArc(512, 488, 42, 36, Math.PI * 0.72, Math.PI * 1.92, 12))
-                    .concat(sampleArc(568, 474, 48, 42, Math.PI * 1.05, Math.PI * 1.95, 12))
-                    .concat(sampleArc(624, 488, 42, 36, Math.PI * 1.08, Math.PI * 2.28, 12))
-                    .concat(sampleLine({ x: 658, y: 516 }, { x: 478, y: 516 }, 10));
+                    .concat(sampleArc(436, 520, 42, 36, Math.PI * 0.72, Math.PI * 1.92, 12))
+                    .concat(sampleArc(492, 504, 48, 42, Math.PI * 1.05, Math.PI * 1.95, 12))
+                    .concat(sampleArc(548, 520, 42, 36, Math.PI * 1.08, Math.PI * 2.28, 12))
+                    .concat(sampleLine({ x: 582, y: 548 }, { x: 402, y: 548 }, 10));
 
-                return [
-                    { id: 'bandOuter', name: '彩虹紅色外圈', pts: bandOuter, thumbColor: '#FF595E', occludeBg: false },
-                    { id: 'bandMid', name: '彩虹黃色中圈', pts: bandMid, thumbColor: '#FFCA3A', occludeBg: false },
-                    { id: 'bandInner', name: '彩虹藍色內圈', pts: bandInner, thumbColor: '#4EA8DE', occludeBg: false },
-                    { id: 'sunCircle', name: '微笑大太陽', pts: sunCircle, thumbColor: '#FFD166', occludeBg: true },
-                    { id: 'cloudLeft', name: '左邊蓬蓬白雲', pts: cloudLeft, thumbColor: '#FFFFFF', occludeBg: true },
-                    { id: 'cloudRight', name: '右邊蓬蓬白雲', pts: cloudRight, thumbColor: '#FFFFFF', occludeBg: true }
+                const subZones = [
+                    { id: 'bandOuter', name: '彩虹紅色外圈', pts: bandOuter, thumbColor: '#FF4757' },
+                    { id: 'bandMid', name: '彩虹黃色中圈', pts: bandMid, thumbColor: '#FFD166' },
+                    { id: 'bandInner', name: '彩虹天空藍內圈', pts: bandInner, thumbColor: '#1E90FF' },
+                    { id: 'cloudLeft', name: '左邊蓬蓬白雲', pts: cloudLeft, thumbColor: '#FFFFFF' },
+                    { id: 'cloudRight', name: '右邊蓬蓬白雲', pts: cloudRight, thumbColor: '#FFFFFF' },
+                    { id: 'sunCircle', name: '微笑小太陽', pts: sunCircle, thumbColor: '#FFD166' },
+                    ...sunRays.map((rPts, idx) => ({
+                        id: `sunRay_${idx}`,
+                        name: '可愛太陽光芒',
+                        pts: rPts,
+                        thumbColor: '#FF8C42'
+                    }))
                 ];
-            }
 
-            // =========================================================
-            // 4. 完整描線步驟 (steps)：包含所有部位輪廓 + 全部五官（左右眼、鼻子、嘴巴）
-            // =========================================================
-            function buildStepsForTheme(themeIdx) {
-                const regions = getCharacterRegions(themeIdx);
-                const rawSteps = regions.map(r => ({
-                    name: r.name,
-                    points: r.pts,
-                    closed: true,
-                    occludeBg: r.occludeBg,
-                    isFeature: false
-                }));
+                const traceSteps = [
+                    { name: '彩虹紅色外圈', points: bandOuter, closed: true, isFeature: false },
+                    { name: '彩虹黃色中圈', points: bandMid, closed: true, isFeature: false },
+                    { name: '彩虹藍色內圈', points: bandInner, closed: true, isFeature: false },
+                    { name: '左邊蓬蓬白雲', points: cloudLeft, closed: true, isFeature: false, occludeBg: true },
+                    { name: '右邊蓬蓬白雲', points: cloudRight, closed: true, isFeature: false, occludeBg: true },
+                    { name: '右上方微笑小太陽', points: sunCircle, closed: true, isFeature: false },
+                    { name: '太陽左眼睛', points: sampleArc(sunCx - 25, sunCy - 12, 18, 18, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'sparkleEye', cx: sunCx - 25, cy: sunCy - 12, r: 18 },
+                    { name: '太陽右眼睛', points: sampleArc(sunCx + 25, sunCy - 12, 18, 18, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'sparkleEye', cx: sunCx + 25, cy: sunCy - 12, r: 18 },
+                    { name: '太陽大笑臉', points: sampleQuad({ x: sunCx - 26, y: sunCy + 20 }, { x: sunCx, y: sunCy + 48 }, { x: sunCx + 26, y: sunCy + 20 }, 22), closed: false, isFeature: true, featureType: 'smile' }
+                ];
 
-                if (themeIdx === 0) {
-                    // 🐶 可愛小狗五官
-                    rawSteps.push({ name: '左邊大眼睛', points: sampleArc(298, 226, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'eye', cx: 298, cy: 226, r: 25 });
-                    rawSteps.push({ name: '右邊大眼睛', points: sampleArc(422, 226, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'eye', cx: 422, cy: 226, r: 25 });
-                    rawSteps.push({ name: '可愛小黑鼻', points: samplePolygon([{ x: 340, y: 274 }, { x: 380, y: 274 }, { x: 360, y: 300 }], 10), closed: true, isFeature: true, featureType: 'nose' });
-                    rawSteps.push({ name: '微笑嘴巴', points: sampleQuad({ x: 310, y: 316 }, { x: 360, y: 362 }, { x: 410, y: 316 }, 24), closed: false, isFeature: true, featureType: 'smile' });
-                } else if (themeIdx === 1) {
-                    // 🐱 萌萌小貓五官
-                    rawSteps.push({ name: '左邊大眼睛', points: sampleArc(298, 240, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'eye', cx: 298, cy: 240, r: 25 });
-                    rawSteps.push({ name: '右邊大眼睛', points: sampleArc(422, 240, 25, 25, 0, Math.PI * 2, 32), closed: true, isFeature: true, featureType: 'eye', cx: 422, cy: 240, r: 25 });
-                    rawSteps.push({ name: '粉紅小鼻子', points: samplePolygon([{ x: 344, y: 282 }, { x: 376, y: 282 }, { x: 360, y: 302 }], 10), closed: true, isFeature: true, featureType: 'pinkNose' });
-                    rawSteps.push({
-                        name: '可愛貓咪嘴',
-                        points: sampleQuad({ x: 320, y: 314 }, { x: 340, y: 338 }, { x: 360, y: 314 }, 14)
-                            .concat(sampleQuad({ x: 360, y: 314 }, { x: 380, y: 338 }, { x: 400, y: 314 }, 14)),
-                        closed: false,
-                        isFeature: true,
-                        featureType: 'smile'
+                const decorInk = (ctx) => {
+                    ctx.save();
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.lineWidth = 7.5;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    sunRays.forEach(rPts => {
+                        ctx.beginPath();
+                        rPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+                        ctx.closePath();
+                        ctx.stroke();
                     });
-                } else if (themeIdx === 2) {
-                    // 🐑 蓬蓬小綿羊五官
-                    rawSteps.push({ name: '左邊大眼睛', points: sampleArc(198, 304, 21, 21, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'eye', cx: 198, cy: 304, r: 21 });
-                    rawSteps.push({ name: '右邊大眼睛', points: sampleArc(258, 304, 21, 21, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'eye', cx: 258, cy: 304, r: 21 });
-                    rawSteps.push({ name: '微笑小嘴巴', points: sampleQuad({ x: 205, y: 360 }, { x: 228, y: 388 }, { x: 251, y: 360 }, 22), closed: false, isFeature: true, featureType: 'smile' });
-                } else if (themeIdx === 3) {
-                    // 🦈 微笑小鯊魚五官（大眼睛 + 微笑嘴巴，完全貼合身體無露白）
-                    rawSteps.push({ name: '鯊魚大眼睛', points: sampleArc(195, 318, 26, 26, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'eye', cx: 195, cy: 318, r: 26 });
-                    rawSteps.push({ name: '開心微笑嘴', points: sampleQuad({ x: 146, y: 378 }, { x: 216, y: 428 }, { x: 292, y: 382 }, 26), closed: false, isFeature: true, featureType: 'sharkMouth' });
-                } else if (themeIdx === 4) {
-                    // 🚗 嘟嘟小汽車閃亮大車燈與微笑保險桿
-                    rawSteps.push({ name: '閃亮大車燈', points: sampleArc(605, 385, 26, 26, 0, Math.PI * 2, 34), closed: true, isFeature: true, featureType: 'headlight', cx: 605, cy: 385, r: 26 });
-                    rawSteps.push({ name: '微笑保險桿', points: sampleQuad({ x: 565, y: 432 }, { x: 602, y: 454 }, { x: 632, y: 432 }, 18), closed: false, isFeature: true, featureType: 'smile' });
-                } else {
-                    // 🌈 彩虹太陽五官
-                    rawSteps.push({ name: '太陽左眼睛', points: sampleArc(332, 396, 19, 19, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'eye', cx: 332, cy: 396, r: 19 });
-                    rawSteps.push({ name: '太陽右眼睛', points: sampleArc(388, 396, 19, 19, 0, Math.PI * 2, 28), closed: true, isFeature: true, featureType: 'eye', cx: 388, cy: 396, r: 19 });
-                    rawSteps.push({ name: '太陽大笑臉', points: sampleQuad({ x: 330, y: 432 }, { x: 360, y: 462 }, { x: 390, y: 432 }, 22), closed: false, isFeature: true, featureType: 'smile' });
-                }
 
-                return rawSteps.map((st, idx) => ({
-                    id: idx,
-                    name: st.name,
-                    points: st.points,
-                    closed: !!st.closed,
-                    occludeBg: !!st.occludeBg,
-                    isFeature: !!st.isFeature,
-                    featureType: st.featureType || null,
-                    cx: st.cx || 0,
-                    cy: st.cy || 0,
-                    r: st.r || 0,
-                    hitFlags: new Array(st.points.length).fill(false),
-                    completed: false
-                }));
+                    ctx.fillStyle = 'rgba(255, 107, 157, 0.58)';
+                    ctx.beginPath();
+                    ctx.ellipse(sunCx - 44, sunCy + 14, 14, 8.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(sunCx + 44, sunCy + 14, 14, 8.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                };
+
+                return {
+                    baseThumbColor: '#E0F2FE',
+                    outerSilhouette: sunCircle,
+                    subZones,
+                    traceSteps,
+                    decorInk,
+                    isRainbowScene: true
+                };
             }
 
             // =========================================================
-            // 5. 中層墨線 (inkCanvas) 與頂層五官/虛線引導 (guideCanvas) 渲染
+            // 4. 繪製中層墨線與可愛五官神韻（traceCanvas，永遠置於塗色之上）
             // =========================================================
-            function renderMiddleInkLayer(c, stepList) {
-                stepList.forEach(st => {
-                    if (st.isFeature) return; // 五官畫在最頂層 guideCanvas，永不被遮蓋
+            function drawSparkleFeature(ctx, st) {
+                ctx.save();
+                if (st.featureType === 'sparkleEye') {
+                    ctx.beginPath();
+                    ctx.arc(st.cx, st.cy, st.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                    ctx.lineWidth = 8;
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(st.cx + 2, st.cy + 2, st.r * 0.65, 0, Math.PI * 2);
+                    ctx.fillStyle = '#1E293B';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(st.cx - st.r * 0.28, st.cy - st.r * 0.28, st.r * 0.26, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(st.cx + st.r * 0.25, st.cy + st.r * 0.26, st.r * 0.13, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                } else if (st.featureType === 'headlight') {
+                    ctx.beginPath();
+                    ctx.arc(st.cx, st.cy, st.r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFD166';
+                    ctx.fill();
+                    ctx.lineWidth = 8;
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(st.cx - 6, st.cy - 6, 7, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                } else if (st.featureType === 'dogShinyNose') {
+                    ctx.beginPath();
+                    ctx.ellipse(st.cx, st.cy, st.rx, st.ry, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#2B3445';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(st.cx - 7, st.cy - 4, 6, 3.5, -0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fill();
+                } else if (st.featureType === 'nose' || st.featureType === 'pinkNose') {
+                    ctx.beginPath();
+                    st.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                    ctx.closePath();
+                    ctx.fillStyle = st.featureType === 'pinkNose' ? '#FF6B9D' : '#2B3445';
+                    ctx.fill();
+                    ctx.lineWidth = 7;
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+                } else if (st.featureType === 'dogMouthTongue') {
+                    ctx.beginPath();
+                    ctx.arc(st.tx, st.ty, 14, 0, Math.PI);
+                    ctx.fillStyle = '#FB7185';
+                    ctx.fill();
+                    ctx.lineWidth = 6;
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    st.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                    ctx.lineWidth = 9;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    st.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                    ctx.lineWidth = 9;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function renderTraceLayer(ctx, model, visibleSteps) {
+                visibleSteps.forEach(st => {
+                    if (st.isFeature) return;
                     if (st.occludeBg && st.closed) {
-                        c.save();
-                        c.globalCompositeOperation = 'destination-out';
-                        c.beginPath();
-                        st.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-                        c.closePath();
-                        c.fillStyle = '#000000';
-                        c.fill();
-                        c.restore();
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'destination-out';
+                        ctx.beginPath();
+                        st.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                        ctx.closePath();
+                        ctx.fillStyle = '#000000';
+                        ctx.fill();
+                        ctx.restore();
                     }
-                    c.save();
-                    c.lineCap = 'round';
-                    c.lineJoin = 'round';
-                    c.strokeStyle = '#2B2D42';
-                    c.lineWidth = 10;
-                    c.beginPath();
-                    st.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-                    if (st.closed) c.closePath();
-                    c.stroke();
-                    c.restore();
+                    ctx.save();
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.strokeStyle = '#2B3445';
+                    ctx.lineWidth = 10;
+                    ctx.beginPath();
+                    st.points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+                    if (st.closed) ctx.closePath();
+                    ctx.stroke();
+                    ctx.restore();
                 });
 
-                // 補畫小汽車輪胎內輪圈細節
-                if (stepList.some(s => s.name === '前面大輪胎')) {
-                    [235, 505].forEach(wx => {
-                        c.save();
-                        c.beginPath();
-                        c.arc(wx, 486, 25, 0, Math.PI * 2);
-                        c.fillStyle = '#F8FAFC';
-                        c.fill();
-                        c.lineWidth = 6;
-                        c.strokeStyle = '#2B2D42';
-                        c.stroke();
-                        c.restore();
-                    });
-                }
-            }
+                if (model.decorInk) model.decorInk(ctx);
 
-            function drawCompletedFeatureOnTop(c, st) {
-                c.save();
-                if (st.featureType === 'eye') {
-                    c.beginPath();
-                    c.arc(st.cx, st.cy, st.r, 0, Math.PI * 2);
-                    c.fillStyle = '#FFFFFF';
-                    c.fill();
-                    c.lineWidth = 9;
-                    c.strokeStyle = '#2B2D42';
-                    c.stroke();
-
-                    c.beginPath();
-                    c.arc(st.cx + 2, st.cy + 2, st.r * 0.62, 0, Math.PI * 2);
-                    c.fillStyle = '#1E293B';
-                    c.fill();
-
-                    c.beginPath();
-                    c.arc(st.cx - st.r * 0.26, st.cy - st.r * 0.26, st.r * 0.24, 0, Math.PI * 2);
-                    c.fillStyle = '#FFFFFF';
-                    c.fill();
-
-                    c.beginPath();
-                    c.arc(st.cx + st.r * 0.24, st.cy + st.r * 0.26, st.r * 0.12, 0, Math.PI * 2);
-                    c.fillStyle = '#FFFFFF';
-                    c.fill();
-                } else if (st.featureType === 'headlight') {
-                    c.beginPath();
-                    c.arc(st.cx, st.cy, st.r, 0, Math.PI * 2);
-                    c.fillStyle = '#FFCA3A';
-                    c.fill();
-                    c.lineWidth = 9;
-                    c.strokeStyle = '#2B2D42';
-                    c.stroke();
-                    c.beginPath();
-                    c.arc(st.cx - 6, st.cy - 6, 7, 0, Math.PI * 2);
-                    c.fillStyle = '#FFFFFF';
-                    c.fill();
-                } else if (st.featureType === 'nose' || st.featureType === 'pinkNose') {
-                    c.beginPath();
-                    st.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-                    c.closePath();
-                    c.fillStyle = st.featureType === 'pinkNose' ? '#F472B6' : '#2B2D42';
-                    c.fill();
-                    c.lineWidth = 8;
-                    c.strokeStyle = '#2B2D42';
-                    c.stroke();
-                } else if (st.featureType === 'sharkMouth') {
-                    // 可愛粉紅小腮紅 + 微笑弧線（不留白色三角形）
-                    c.beginPath();
-                    c.ellipse(236, 354, 15, 9, 0, 0, Math.PI * 2);
-                    c.fillStyle = 'rgba(244, 114, 182, 0.65)';
-                    c.fill();
-
-                    c.beginPath();
-                    st.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-                    c.lineWidth = 10;
-                    c.lineCap = 'round';
-                    c.strokeStyle = '#2B2D42';
-                    c.stroke();
-                } else {
-                    c.beginPath();
-                    st.points.forEach((pt, i) => (i === 0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y)));
-                    c.lineWidth = 10;
-                    c.lineCap = 'round';
-                    c.lineJoin = 'round';
-                    c.strokeStyle = '#2B2D42';
-                    c.stroke();
-                }
-                c.restore();
+                visibleSteps.filter(s => s.isFeature).forEach(st => {
+                    drawSparkleFeature(ctx, st);
+                });
             }
 
             // =========================================================
-            // 6. 首頁 6 張全彩繪本縮圖
+            // 5. 首頁 6 張全彩繪本縮圖（立即渲染，絕無語法或留白錯誤）
             // =========================================================
             function drawHomeThumbnails() {
                 THEMES.forEach((t, idx) => {
@@ -1318,127 +1703,140 @@
                     ctx.fillStyle = t.thumbBg;
                     ctx.fillRect(0, 0, 240, 240);
 
+                    const model = buildCharacterModel(idx);
+                    const scale = 240 / LOGICAL_SIZE;
+
+                    ctx.save();
+                    ctx.scale(scale, scale);
+
+                    if (!model.isRainbowScene) {
+                        ctx.fillStyle = model.baseThumbColor;
+                        ctx.fill(ptsToPath2D(model.outerSilhouette), 'nonzero');
+                    }
+
+                    model.subZones.forEach(z => {
+                        ctx.fillStyle = z.thumbColor;
+                        ctx.fill(ptsToPath2D(z.pts), 'nonzero');
+                    });
+
                     const tmpInk = document.createElement('canvas');
                     tmpInk.width = LOGICAL_SIZE;
                     tmpInk.height = LOGICAL_SIZE;
-                    const tInkCtx = tmpInk.getContext('2d');
+                    renderTraceLayer(tmpInk.getContext('2d'), model, model.traceSteps);
+                    ctx.drawImage(tmpInk, 0, 0);
 
-                    const regions = getCharacterRegions(idx);
-                    regions.forEach(r => {
-                        const p2d = ptsToPath2D(r.pts);
-                        ctx.save();
-                        ctx.scale(240 / LOGICAL_SIZE, 240 / LOGICAL_SIZE);
-                        ctx.fillStyle = r.thumbColor;
-                        ctx.fill(p2d, 'nonzero');
-                        ctx.restore();
-                    });
-
-                    const steps = buildStepsForTheme(idx);
-                    renderMiddleInkLayer(tInkCtx, steps);
-                    ctx.drawImage(tmpInk, 0, 0, 240, 240);
-
-                    ctx.save();
-                    ctx.scale(240 / LOGICAL_SIZE, 240 / LOGICAL_SIZE);
-                    steps.filter(s => s.isFeature).forEach(st => drawCompletedFeatureOnTop(ctx, st));
                     ctx.restore();
                 });
             }
 
             // =========================================================
-            // 7. 分區塗色與魔法倒色引擎 (paintCanvas)
-            //    - 嚴格採用獨立單一子路徑繪製剪裁區（避免多個重疊路徑在 nonzero 下的交叉漏填）
+            // 6. 底層透明塗色與魔法棒引擎（單一不自交外輪廓剪裁，零白洞！）
             // =========================================================
-            function initPaintLayerBase(themeIdx) {
-                paintCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
-                const regions = getCharacterRegions(themeIdx);
-                paintCtx.save();
-                paintCtx.fillStyle = '#FFFDF7';
-                regions.forEach(r => {
-                    paintCtx.fill(ptsToPath2D(r.pts), 'nonzero');
-                });
-                paintCtx.restore();
+            function initColorLayerBase(themeIdx) {
+                // Layer 1 保持透明底，僅在角色有效輪廓內預鋪暖紙白底供橡皮擦與塗色使用
+                colorCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                const model = buildCharacterModel(themeIdx);
+
+                colorCtx.save();
+                colorCtx.fillStyle = '#FFFDF9';
+                if (model.isRainbowScene) {
+                    model.subZones.forEach(z => {
+                        colorCtx.fill(ptsToPath2D(z.pts), 'nonzero');
+                    });
+                } else {
+                    colorCtx.fill(ptsToPath2D(model.outerSilhouette), 'nonzero');
+                }
+                colorCtx.restore();
             }
 
             function saveUndoSnapshot() {
                 if (undoStack.length >= 16) undoStack.shift();
-                undoStack.push(paintCtx.getImageData(0, 0, LOGICAL_SIZE, LOGICAL_SIZE));
+                undoStack.push(colorCtx.getImageData(0, 0, LOGICAL_SIZE, LOGICAL_SIZE));
             }
 
             window.undoLastAction = function () {
                 if (undoStack.length === 0) return;
                 const prev = undoStack.pop();
-                paintCtx.putImageData(prev, 0, 0);
+                colorCtx.putImageData(prev, 0, 0);
                 playChime([523.25, 392.00]);
             };
 
             function applyBrushStroke(fromPt, toPt) {
-                const regions = getCharacterRegions(currentTheme);
+                const model = buildCharacterModel(currentTheme);
                 const strokeColor = activeTool === 'eraser'
-                    ? (difficulty !== 'hard' ? '#FFFDF7' : '#FFFFFF')
+                    ? (difficulty !== 'hard' ? '#FFFDF9' : '#FFFFFF')
                     : currentColor;
-                const strokeW = activeTool === 'eraser' ? 46 : (brushThick ? 46 : 24);
+                const strokeW = activeTool === 'eraser' ? 48 : (brushThick ? 48 : 24);
 
-                if (difficulty === 'hard') {
-                    paintCtx.save();
-                    paintCtx.lineCap = 'round';
-                    paintCtx.lineJoin = 'round';
-                    paintCtx.strokeStyle = strokeColor;
-                    paintCtx.lineWidth = strokeW;
-                    paintCtx.beginPath();
-                    paintCtx.moveTo(fromPt.x, fromPt.y);
-                    paintCtx.lineTo(toPt.x, toPt.y);
-                    paintCtx.stroke();
-                    paintCtx.restore();
-                    return;
+                colorCtx.save();
+                if (difficulty !== 'hard') {
+                    if (model.isRainbowScene) {
+                        const unionClip = new Path2D();
+                        model.subZones.forEach(z => {
+                            z.pts.forEach((p, i) => {
+                                if (i === 0) unionClip.moveTo(p.x, p.y);
+                                else unionClip.lineTo(p.x, p.y);
+                            });
+                            unionClip.closePath();
+                        });
+                        colorCtx.clip(unionClip, 'nonzero');
+                    } else {
+                        colorCtx.clip(ptsToPath2D(model.outerSilhouette), 'nonzero');
+                    }
                 }
-
-                // 逐一在每個獨立閉合區域內裁切並繪製筆觸（避免重疊路徑產生白色月牙或交叉漏填！）
-                regions.forEach(r => {
-                    paintCtx.save();
-                    paintCtx.clip(ptsToPath2D(r.pts), 'nonzero');
-                    paintCtx.lineCap = 'round';
-                    paintCtx.lineJoin = 'round';
-                    paintCtx.strokeStyle = strokeColor;
-                    paintCtx.lineWidth = strokeW;
-                    paintCtx.beginPath();
-                    paintCtx.moveTo(fromPt.x, fromPt.y);
-                    paintCtx.lineTo(toPt.x, toPt.y);
-                    paintCtx.stroke();
-                    paintCtx.restore();
-                });
+                colorCtx.lineCap = 'round';
+                colorCtx.lineJoin = 'round';
+                colorCtx.strokeStyle = strokeColor;
+                colorCtx.lineWidth = strokeW;
+                colorCtx.beginPath();
+                colorCtx.moveTo(fromPt.x, fromPt.y);
+                colorCtx.lineTo(toPt.x, toPt.y);
+                colorCtx.stroke();
+                colorCtx.restore();
             }
 
             function applyMagicBucket(pt) {
-                const regions = getCharacterRegions(currentTheme);
-                let hitRegion = null;
-                for (let i = regions.length - 1; i >= 0; i--) {
-                    const p2d = ptsToPath2D(regions[i].pts);
-                    if (paintCtx.isPointInPath(p2d, pt.x, pt.y, 'nonzero')) {
-                        hitRegion = regions[i];
-                        break;
+                const model = buildCharacterModel(currentTheme);
+
+                for (let i = model.subZones.length - 1; i >= 0; i--) {
+                    const zPath = ptsToPath2D(model.subZones[i].pts);
+                    if (colorCtx.isPointInPath(zPath, pt.x, pt.y, 'nonzero')) {
+                        saveUndoSnapshot();
+                        colorCtx.save();
+                        colorCtx.fillStyle = currentColor;
+                        colorCtx.fill(zPath, 'nonzero');
+                        colorCtx.lineWidth = 4;
+                        colorCtx.strokeStyle = currentColor;
+                        colorCtx.stroke(zPath);
+                        colorCtx.restore();
+                        spawnStars(pt.x, pt.y, 14);
+                        playChime([587.33, 783.99, 1046.50]);
+                        return;
                     }
                 }
-                if (!hitRegion) return;
 
-                saveUndoSnapshot();
-                const targetPath = ptsToPath2D(hitRegion.pts);
-                paintCtx.save();
-                paintCtx.fillStyle = currentColor;
-                paintCtx.fill(targetPath, 'nonzero');
-                paintCtx.lineWidth = 4;
-                paintCtx.strokeStyle = currentColor;
-                paintCtx.stroke(targetPath);
-                paintCtx.restore();
-
-                spawnStars(pt.x, pt.y, 14);
-                playChime([587.33, 783.99, 1046.50]);
+                if (!model.isRainbowScene) {
+                    const outerPath = ptsToPath2D(model.outerSilhouette);
+                    if (colorCtx.isPointInPath(outerPath, pt.x, pt.y, 'nonzero')) {
+                        saveUndoSnapshot();
+                        colorCtx.save();
+                        colorCtx.fillStyle = currentColor;
+                        colorCtx.fill(outerPath, 'nonzero');
+                        colorCtx.lineWidth = 4;
+                        colorCtx.strokeStyle = currentColor;
+                        colorCtx.stroke(outerPath);
+                        colorCtx.restore();
+                        spawnStars(pt.x, pt.y, 16);
+                        playChime([587.33, 783.99, 1046.50]);
+                    }
+                }
             }
 
             // =========================================================
-            // 8. 描線引導與觸控吸附邏輯（75% 採樣點即自動補滿）
+            // 7. 描線引導與觸控吸附邏輯（>=72% 即自動完成筆劃）
             // =========================================================
             function spawnStars(x, y, count = 10) {
-                const colors = ['#FACC15', '#F472B6', '#38BDF8', '#4ADE80'];
+                const colors = ['#FFD166', '#FF6B9D', '#1E90FF', '#2ED573'];
                 for (let i = 0; i < count; i++) {
                     const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
                     const spd = 2.2 + Math.random() * 3.5;
@@ -1453,10 +1851,28 @@
                 }
             }
 
+            function spawnConfetti() {
+                confettiParticles = [];
+                const colors = ['#FF6B9D', '#FF4757', '#FF8C42', '#FFD166', '#2ED573', '#1E90FF', '#9B5DE5'];
+                for (let i = 0; i < 65; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * LOGICAL_SIZE,
+                        y: -20 - Math.random() * 240,
+                        vx: (Math.random() - 0.5) * 4,
+                        vy: 3 + Math.random() * 4.5,
+                        w: 10 + Math.random() * 8,
+                        h: 6 + Math.random() * 6,
+                        rot: Math.random() * Math.PI * 2,
+                        vrot: (Math.random() - 0.5) * 0.2,
+                        color: colors[i % colors.length]
+                    });
+                }
+            }
+
             function handleTracingMove(pt) {
                 if (currentStepIndex >= traceSteps.length) return;
                 const st = traceSteps[currentStepIndex];
-                const hitRadius = difficulty === 'easy' ? 58 : (difficulty === 'normal' ? 44 : 34);
+                const hitRadius = difficulty === 'easy' ? 60 : (difficulty === 'normal' ? 45 : 32);
 
                 let newlyHit = false;
                 st.points.forEach((p, idx) => {
@@ -1470,7 +1886,7 @@
 
                 if (newlyHit) {
                     const hitCount = st.hitFlags.filter(Boolean).length;
-                    if (hitCount / st.points.length >= 0.75 && !st.completed) {
+                    if (hitCount / st.points.length >= 0.72 && !st.completed) {
                         st.completed = true;
                         st.hitFlags.fill(true);
                         const midPt = st.points[Math.floor(st.points.length / 2)];
@@ -1482,7 +1898,8 @@
 
                         if (currentStepIndex >= traceSteps.length) {
                             playChime([523.25, 659.25, 783.99, 1046.50]);
-                            speak('哇！線條都描好囉，現在挑喜歡的顏色塗上去吧！');
+                            spawnConfetti();
+                            speak('太棒了！你畫得超級可愛，現在挑喜歡的顏色塗上去吧！');
                             setTimeout(() => {
                                 document.getElementById('trace-done-modal').classList.remove('hidden');
                             }, 420);
@@ -1504,7 +1921,7 @@
             }
 
             // =========================================================
-            // 9. 三層畫布合成主迴圈 (paintCanvas -> inkCanvas -> guideCanvas)
+            // 8. 動畫迴圈：更新中層 traceCanvas 與頂層 guideCanvas
             // =========================================================
             function drawStarShape(c, cx, cy, r, fill, stroke) {
                 c.save();
@@ -1526,20 +1943,15 @@
                 c.restore();
             }
 
-            function renderAllLayers() {
+            function renderLoop() {
                 animPhase += 0.08;
 
-                inkCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                traceCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
                 guideCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
 
-                // 第 2 層 (inkCanvas)：繪製已完成的粗黑圓角輪廓線
+                const model = buildCharacterModel(currentTheme);
                 const visibleSteps = traceSteps.filter(st => st.completed || playMode === 'color');
-                renderMiddleInkLayer(inkCtx, visibleSteps);
-
-                // 第 3 層 (guideCanvas)：頂層五官神韻 + 描線動態虛線與脈動引導星
-                visibleSteps.filter(st => st.isFeature).forEach(st => {
-                    drawCompletedFeatureOnTop(guideCtx, st);
-                });
+                renderTraceLayer(traceCtx, model, visibleSteps);
 
                 if (playMode === 'trace') {
                     traceSteps.forEach((st, idx) => {
@@ -1563,7 +1975,7 @@
 
                         if (isCurrent) {
                             guideCtx.setLineDash([]);
-                            guideCtx.strokeStyle = '#2B2D42';
+                            guideCtx.strokeStyle = '#2B3445';
                             guideCtx.lineWidth = 10;
                             guideCtx.beginPath();
                             let drawing = false;
@@ -1584,13 +1996,13 @@
                             const nextIdx = st.hitFlags.findIndex(f => !f);
                             const starPt = st.points[nextIdx >= 0 ? nextIdx : 0];
                             const pulse = 1 + Math.sin(animPhase * 1.6) * 0.25;
-                            drawStarShape(guideCtx, starPt.x, starPt.y, 18 * pulse, '#FFCA3A', '#B45309');
+                            drawStarShape(guideCtx, starPt.x, starPt.y, 18 * pulse, '#FFD166', '#B45309');
                         }
                         guideCtx.restore();
                     });
                 }
 
-                // 慶祝星星粒子
+                // 星星粒子
                 for (let i = stars.length - 1; i >= 0; i--) {
                     const s = stars[i];
                     s.x += s.vx;
@@ -1607,16 +2019,29 @@
                     guideCtx.restore();
                 }
 
-                dCtx.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
-                dCtx.drawImage(paintCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
-                dCtx.drawImage(inkCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
-                dCtx.drawImage(guideCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
+                // 慶祝彩帶紙花
+                for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                    const c = confettiParticles[i];
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.rot += c.vrot;
+                    if (c.y > LOGICAL_SIZE + 30) {
+                        confettiParticles.splice(i, 1);
+                        continue;
+                    }
+                    guideCtx.save();
+                    guideCtx.translate(c.x, c.y);
+                    guideCtx.rotate(c.rot);
+                    guideCtx.fillStyle = c.color;
+                    guideCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                    guideCtx.restore();
+                }
 
-                requestAnimationFrame(renderAllLayers);
+                requestAnimationFrame(renderLoop);
             }
 
             // =========================================================
-            // 10. Web Audio API 音樂盒與自然台灣國語 (zh-TW) 語音
+            // 9. Web Audio 音樂盒與自然台灣國語 (zh-TW) 語音
             // =========================================================
             let audioCtx = null;
             let bgmGain = null;
@@ -1762,10 +2187,10 @@
             }
 
             // =========================================================
-            // 11. 觸控與滑鼠繪圖事件 + 自適應畫紙尺寸
+            // 10. 觸控與滑鼠事件 + 響應式畫框縮放
             // =========================================================
             function getLogicalPoint(e) {
-                const rect = displayCanvas.getBoundingClientRect();
+                const rect = guideCanvas.getBoundingClientRect();
                 const cx = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
                 return {
@@ -1811,16 +2236,16 @@
                 lastPt = null;
             }
 
-            displayCanvas.addEventListener('mousedown', onCanvasDown);
+            guideCanvas.addEventListener('mousedown', onCanvasDown);
             window.addEventListener('mousemove', onCanvasMove);
             window.addEventListener('mouseup', onCanvasUp);
 
-            displayCanvas.addEventListener('touchstart', onCanvasDown, { passive: false });
+            guideCanvas.addEventListener('touchstart', onCanvasDown, { passive: false });
             window.addEventListener('touchmove', onCanvasMove, { passive: false });
             window.addEventListener('touchend', onCanvasUp);
             window.addEventListener('touchcancel', onCanvasUp);
 
-            function resizeDisplayCanvas() {
+            function resizePaperFrame() {
                 const stage = document.getElementById('canvas-stage');
                 const frame = document.getElementById('paper-frame');
                 if (!stage || !frame) return;
@@ -1833,15 +2258,11 @@
 
                 frame.style.width = `${size}px`;
                 frame.style.height = `${size}px`;
-
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                displayCanvas.width = Math.round(size * dpr);
-                displayCanvas.height = Math.round(size * dpr);
             }
-            window.addEventListener('resize', resizeDisplayCanvas);
+            window.addEventListener('resize', resizePaperFrame);
 
             // =========================================================
-            // 12. UI 控制與系統原生分享 / 存圖
+            // 11. UI 控制與系統原生分享 / 存圖
             // =========================================================
             function renderPalette() {
                 const row = document.getElementById('palette-row');
@@ -1882,7 +2303,7 @@
                 ensureAudio();
                 startBgm();
                 initThemeArtwork(currentTheme);
-                setTimeout(resizeDisplayCanvas, 30);
+                setTimeout(resizePaperFrame, 30);
                 speak(`我們一起畫${THEMES[currentTheme].speakName}，跟著星星描線條！`);
             };
 
@@ -1892,10 +2313,29 @@
             };
 
             function initThemeArtwork(idx) {
-                initPaintLayerBase(idx);
+                initColorLayerBase(idx);
                 undoStack = [];
                 stars = [];
-                traceSteps = buildStepsForTheme(idx);
+                confettiParticles = [];
+                const model = buildCharacterModel(idx);
+                traceSteps = model.traceSteps.map((st, i) => ({
+                    id: i,
+                    name: st.name,
+                    points: st.points,
+                    closed: !!st.closed,
+                    occludeBg: !!st.occludeBg,
+                    isFeature: !!st.isFeature,
+                    featureType: st.featureType || null,
+                    cx: st.cx || 0,
+                    cy: st.cy || 0,
+                    rx: st.rx || 0,
+                    ry: st.ry || 0,
+                    r: st.r || 0,
+                    tx: st.tx || 0,
+                    ty: st.ty || 0,
+                    hitFlags: new Array(st.points.length).fill(false),
+                    completed: false
+                }));
                 currentStepIndex = 0;
                 switchMode('trace', true);
                 updateTraceHelperText();
@@ -1942,7 +2382,7 @@
                 if (playMode === 'trace') switchMode('color', true);
                 updateToolButtonsUI();
                 playChime([783.99]);
-                speak('點一下圖案，就會魔法填滿顏色！');
+                speak('魔法棒，點一點變顏色！');
             };
 
             window.selectEraserTool = function () {
@@ -1971,18 +2411,14 @@
                 oCtx.fillStyle = '#FFFFFF';
                 oCtx.fillRect(pad, pad, LOGICAL_SIZE, LOGICAL_SIZE);
 
-                oCtx.drawImage(paintCanvas, pad, pad);
+                oCtx.drawImage(colorCanvas, pad, pad);
 
+                const model = buildCharacterModel(currentTheme);
                 const tmpInk = document.createElement('canvas');
                 tmpInk.width = LOGICAL_SIZE;
                 tmpInk.height = LOGICAL_SIZE;
-                renderMiddleInkLayer(tmpInk.getContext('2d'), traceSteps);
+                renderTraceLayer(tmpInk.getContext('2d'), model, traceSteps);
                 oCtx.drawImage(tmpInk, pad, pad);
-
-                oCtx.save();
-                oCtx.translate(pad, pad);
-                traceSteps.filter(s => s.isFeature).forEach(st => drawCompletedFeatureOnTop(oCtx, st));
-                oCtx.restore();
 
                 oCtx.lineWidth = 8;
                 oCtx.strokeStyle = '#F59E0B';
@@ -1991,19 +2427,20 @@
                 oCtx.fillStyle = '#92400E';
                 oCtx.font = 'bold 24px sans-serif';
                 oCtx.textAlign = 'center';
-                oCtx.fillText(`🎨 小小畫家作品 — ${THEMES[currentTheme].name} 🌟`, out.width / 2, LOGICAL_SIZE + pad + 35);
+                oCtx.fillText(`🎨 童趣描描樂作品 — ${THEMES[currentTheme].name} 🌟`, out.width / 2, LOGICAL_SIZE + pad + 35);
 
                 latestFramedDataUrl = out.toDataURL('image/png');
                 return latestFramedDataUrl;
             }
 
             window.finishArtwork = function () {
+                spawnConfetti();
                 const url = buildFramedDataUrl();
                 document.getElementById('framed-preview-img').src = url;
-                document.getElementById('share-status-tip').textContent = '點「📤 分享 / 傳送圖片」可傳到 LINE 或存入相簿！';
+                document.getElementById('share-status-tip').textContent = '點「📤 分享 / 傳送圖片」可傳給家人或存入相簿！';
                 document.getElementById('share-modal').classList.remove('hidden');
                 playChime([523.25, 659.25, 783.99, 1046.50]);
-                speak('哇，畫得真漂亮，給自己拍拍手！');
+                speak('太棒了！你畫得超級可愛，給自己拍拍手！');
             };
 
             window.closeShareModal = function () {
@@ -2016,13 +2453,12 @@
                     const url = latestFramedDataUrl || buildFramedDataUrl();
                     const res = await fetch(url);
                     const blob = await res.blob();
-                    const file = new File([blob], `小小畫家作品_${THEMES[currentTheme].name}.png`, { type: 'image/png' });
+                    const pngFile = new File([blob], `童趣描描樂_${THEMES[currentTheme].name}.png`, { type: 'image/png' });
 
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    if (navigator.canShare && navigator.canShare({ files: [pngFile] })) {
                         await navigator.share({
-                            title: '小小畫家作品',
-                            text: `看看我畫的${THEMES[currentTheme].name}！`,
-                            files: [file]
+                            files: [pngFile],
+                            title: '童趣描描樂作品'
                         });
                         tip.textContent = '✅ 已開啟系統分享面板！';
                         return;
@@ -2038,7 +2474,7 @@
                 const url = latestFramedDataUrl || buildFramedDataUrl();
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `小小畫家作品_${THEMES[currentTheme].name}.png`;
+                a.download = `童趣描描樂_${THEMES[currentTheme].name}.png`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -2090,7 +2526,7 @@
 
             window.testParentVoice = function () {
                 ensureAudio();
-                speak('寶貝真棒，我們一起畫可愛的小動物！', true);
+                speak('太棒了！你畫得超級可愛，我們一起畫可愛的小動物！', true);
             };
 
             window.resetCurrentDrawing = function () {
@@ -2108,15 +2544,15 @@
                         else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
                     }
                 } catch (e) {}
-                setTimeout(resizeDisplayCanvas, 100);
+                setTimeout(resizePaperFrame, 100);
             };
 
             // 啟動初始化
             drawHomeThumbnails();
             renderPalette();
             initThemeArtwork(0);
-            resizeDisplayCanvas();
-            renderAllLayers();
+            resizePaperFrame();
+            renderLoop();
         })();
     </script>
 </body>
