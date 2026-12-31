@@ -8,11 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="童趣描描樂">
     <meta name="theme-color" content="#FEF9C3">
-    <title>童趣描描樂 - 3歲幼兒繪本描繪與塗色</title>
+    <title>童趣描描樂</title>
     <style>
-        /* =========================================================
-           純原生零依賴 CSS（專為 3 歲小手與手機/平板直橫向全螢幕自適應設計）
-           ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -35,22 +32,6 @@
             color: #1E293B;
         }
 
-        /* 僅在繪圖畫布鎖定 touch-action，確保所有按鈕與首頁滑動 100% 靈敏 */
-        .canvas-wrap {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            background: #FFFFFF;
-        }
-        .canvas-wrap canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            touch-action: none;
-        }
-
         .nowrap {
             white-space: nowrap !important;
             word-break: keep-all !important;
@@ -67,11 +48,11 @@
             cursor: pointer;
             font-family: inherit;
             transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
-            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15), 0 6px 12px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14), 0 5px 10px rgba(0, 0, 0, 0.08);
         }
         .btn-candy:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
         }
 
         .btn-hero {
@@ -80,11 +61,11 @@
             font-family: inherit;
             background: linear-gradient(180deg, #F472B6 0%, #E11D48 100%);
             color: #FFFFFF;
-            box-shadow: 0 7px 0 #9F1239, 0 14px 24px rgba(225, 29, 72, 0.35);
+            box-shadow: 0 6px 0 #9F1239, 0 12px 22px rgba(225, 29, 72, 0.35);
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
         }
         .btn-hero:active {
-            transform: translateY(5px);
+            transform: translateY(4px);
             box-shadow: 0 2px 0 #9F1239;
         }
 
@@ -93,10 +74,12 @@
             position: fixed;
             inset: 0;
             z-index: 50;
+            width: 100%;
+            height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 12px;
+            padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)) 12px;
             overflow-y: auto;
             touch-action: pan-y;
             background-color: #FEF08A;
@@ -105,16 +88,16 @@
         }
 
         .home-card {
-            background: rgba(255, 255, 255, 0.96);
-            border: 6px solid #FCD34D;
-            border-radius: 32px;
-            padding: 16px 14px;
-            max-width: 560px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 5px solid #FCD34D;
+            border-radius: 30px;
+            padding: 14px 14px;
+            max-width: 540px;
             width: 100%;
-            box-shadow: 0 20px 40px rgba(180, 83, 9, 0.18);
+            box-shadow: 0 18px 36px rgba(180, 83, 9, 0.18);
             text-align: center;
             margin: auto;
-            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
         .home-title-row {
@@ -126,14 +109,14 @@
         }
         .home-title {
             margin: 0;
-            font-size: clamp(24px, 6vw, 34px);
+            font-size: clamp(24px, 6vw, 32px);
             font-weight: 900;
             color: #E11D48;
             letter-spacing: -0.5px;
         }
         .home-subtitle {
-            margin: 0 0 12px 0;
-            font-size: clamp(14px, 3.6vw, 17px);
+            margin: 0 0 10px 0;
+            font-size: clamp(13px, 3.5vw, 16px);
             font-weight: 800;
             color: #92400E;
         }
@@ -142,14 +125,14 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .theme-item {
             background: #FFFFFF;
             border: 3px solid #E2E8F0;
-            border-radius: 22px;
-            padding: 8px 4px;
+            border-radius: 20px;
+            padding: 7px 4px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -158,26 +141,26 @@
         .theme-item.active {
             background: #FEF3C7;
             border: 4px solid #F59E0B;
-            transform: scale(1.03);
+            transform: scale(1.02);
         }
         .theme-thumb {
             width: 100%;
             aspect-ratio: 1 / 1;
-            max-width: 104px;
+            max-width: 98px;
             display: block;
             border-radius: 14px;
         }
         .theme-label {
-            font-size: clamp(12px, 3.2vw, 15px);
+            font-size: clamp(12px, 3.1vw, 14px);
             font-weight: 900;
             color: #1E293B;
         }
 
         .home-start-btn {
             width: 100%;
-            padding: 15px 20px;
+            padding: 14px 18px;
             border-radius: 9999px;
-            font-size: clamp(22px, 5.5vw, 28px);
+            font-size: clamp(20px, 5vw, 26px);
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -186,7 +169,7 @@
         }
 
         .home-footer-row {
-            margin-top: 12px;
+            margin-top: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -212,23 +195,24 @@
             padding: 4px 6px;
         }
 
-        /* ================= 2. 遊戲主畫面布局 (100dvh 滿版不裁切) ================= */
+        /* ================= 2. 遊戲全螢幕主畫面根容器 ================= */
         #game-shell {
             position: fixed;
             inset: 0;
+            width: 100%;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-            width: 100%;
-            height: 100%;
-            height: 100dvh;
             overflow: hidden;
+            box-sizing: border-box;
         }
 
+        /* 頂部固定緊湊工具列 (54px + 安全區) */
         header.top-bar {
-            background: rgba(255, 255, 255, 0.96);
-            border-bottom: 4px solid #FDE68A;
-            padding: 7px 10px;
-            padding-top: max(8px, env(safe-area-inset-top));
+            height: calc(54px + env(safe-area-inset-top, 0px));
+            padding: env(safe-area-inset-top, 0px) 10px 0 10px;
+            background: rgba(255, 255, 255, 0.97);
+            border-bottom: 3px solid #FDE68A;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -242,9 +226,9 @@
             background: #FCD34D;
             color: #78350F;
             border: 2px solid #F59E0B;
-            border-radius: 16px;
-            padding: 8px 12px;
-            font-size: 15px;
+            border-radius: 14px;
+            padding: 7px 11px;
+            font-size: 14px;
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -256,17 +240,17 @@
             align-items: center;
             background: #FCE7F3;
             border: 2px solid #F9A8D4;
-            border-radius: 18px;
-            padding: 3px;
-            gap: 3px;
+            border-radius: 16px;
+            padding: 2px;
+            gap: 2px;
         }
         .mode-tab {
             border: none;
             background: transparent;
             color: #BE185D;
-            padding: 6px 12px;
-            border-radius: 14px;
-            font-size: 15px;
+            padding: 6px 11px;
+            border-radius: 13px;
+            font-size: 14px;
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -277,49 +261,50 @@
         .mode-tab.active-trace {
             background: #FFFFFF;
             color: #E11D48;
-            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.2);
+            box-shadow: 0 2px 5px rgba(225, 29, 72, 0.2);
         }
         .mode-tab.active-color {
             background: #EC4899;
             color: #FFFFFF;
-            box-shadow: 0 2px 6px rgba(236, 72, 153, 0.3);
+            box-shadow: 0 2px 5px rgba(236, 72, 153, 0.3);
         }
 
         .top-right-group {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
         .btn-top-undo {
             background: #E0F2FE;
             color: #0369A1;
             border: 2px solid #7DD3FC;
-            border-radius: 16px;
-            padding: 8px 11px;
-            font-size: 15px;
+            border-radius: 14px;
+            padding: 7px 10px;
+            font-size: 14px;
             font-weight: 900;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
         }
         .btn-top-gear {
             background: #F1F5F9;
             color: #334155;
             border: 2px solid #CBD5E1;
-            border-radius: 16px;
-            padding: 8px 11px;
-            font-size: 17px;
+            border-radius: 14px;
+            padding: 7px 10px;
+            font-size: 14px;
             font-weight: 900;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 3px;
         }
 
-        @media (max-width: 390px) {
-            .undo-text { display: none; }
-            .btn-top-home, .mode-tab, .btn-top-undo { padding: 7px 9px; font-size: 14px; }
+        @media (max-width: 410px) {
+            .undo-text, .gear-text { display: none; }
+            .btn-top-home, .mode-tab, .btn-top-undo, .btn-top-gear { padding: 6px 8px; font-size: 13px; }
         }
 
+        /* 中間彈性畫布區 */
         main#canvas-stage {
             flex: 1;
             min-height: 0;
@@ -327,28 +312,45 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6px 8px;
+            padding: 8px 12px;
+            overflow: hidden;
             position: relative;
         }
 
-        #paper-frame {
+        #canvasCard {
             position: relative;
             background: #FFFFFF;
-            border: 6px solid #FCD34D;
-            border-radius: 30px;
-            box-shadow: 0 12px 28px rgba(180, 83, 9, 0.14);
+            border: 5px solid #FCD34D;
+            border-radius: 28px;
+            box-shadow: 0 10px 24px rgba(180, 83, 9, 0.14);
             overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #FFFFFF;
+        }
+        .canvas-wrap canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
         }
 
         #trace-guide-pill {
             position: absolute;
-            bottom: 10px;
-            left: 10px;
-            right: 10px;
+            bottom: 8px;
+            left: 8px;
+            right: 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             pointer-events: none;
             z-index: 10;
         }
@@ -356,11 +358,11 @@
             background: rgba(254, 243, 199, 0.96);
             border: 2px solid #F59E0B;
             border-radius: 9999px;
-            padding: 6px 12px;
+            padding: 5px 10px;
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 13px;
+            gap: 5px;
+            font-size: 12px;
             font-weight: 900;
             color: #78350F;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
@@ -376,27 +378,26 @@
             background: #EC4899;
             color: #FFFFFF;
             border-radius: 9999px;
-            padding: 7px 13px;
-            font-size: 13px;
+            padding: 6px 11px;
+            font-size: 12px;
             font-weight: 900;
         }
 
-        /* 底部雙排工具箱：確保全螢幕下完整顯示且不切邊 */
+        /* 底部雙排工具箱 (預留完整 safe-area-inset-bottom，確保 8 顆色票圓鈕完全露出) */
         footer.bottom-dock {
-            background: rgba(255, 255, 255, 0.97);
-            border-top: 4px solid #FDE68A;
-            padding: 7px 10px;
-            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            background: rgba(255, 255, 255, 0.98);
+            border-top: 3px solid #FDE68A;
+            padding: 8px 12px calc(16px + env(safe-area-inset-bottom, 12px)) 12px;
             flex-shrink: 0;
             z-index: 20;
-            box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.06);
         }
         .dock-inner {
             max-width: 680px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
         }
 
         .tool-row {
@@ -405,9 +406,9 @@
             gap: 6px;
         }
         .tool-btn {
-            padding: 9px 4px;
-            border-radius: 16px;
-            font-size: clamp(13px, 3.4vw, 15px);
+            padding: 8px 4px;
+            border-radius: 14px;
+            font-size: clamp(13px, 3.3vw, 15px);
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -455,14 +456,14 @@
             align-items: center;
             justify-content: space-between;
             gap: 4px;
-            padding: 2px 2px 3px 2px;
+            padding: 2px 2px;
         }
         @media (min-width: 520px) {
             .palette-row { justify-content: center; gap: 14px; }
         }
         .swatch-btn {
-            width: clamp(42px, 10.2vw, 48px);
-            height: clamp(42px, 10.2vw, 48px);
+            width: clamp(42px, 10vw, 46px);
+            height: clamp(42px, 10vw, 46px);
             border-radius: 9999px;
             border: 3px solid #FFFFFF;
             cursor: pointer;
@@ -471,7 +472,7 @@
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .swatch-btn.active {
-            transform: scale(1.13) translateY(-2px);
+            transform: scale(1.1) translateY(-1px);
             outline: 3.5px solid #1E293B;
             outline-offset: 2px;
         }
@@ -490,9 +491,9 @@
         }
         .modal-box {
             background: #FFFFFF;
-            border: 6px solid #FCD34D;
-            border-radius: 30px;
-            padding: 20px;
+            border: 5px solid #FCD34D;
+            border-radius: 28px;
+            padding: 18px;
             max-width: 420px;
             width: 100%;
             text-align: center;
@@ -528,9 +529,9 @@
         .btn-share-primary {
             background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
             color: #FFFFFF;
-            padding: 13px 10px;
-            border-radius: 18px;
-            font-size: 16px;
+            padding: 12px 10px;
+            border-radius: 16px;
+            font-size: 15px;
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -541,9 +542,9 @@
             background: #FDE68A;
             color: #78350F;
             border: 2px solid #F59E0B;
-            padding: 13px 10px;
-            border-radius: 18px;
-            font-size: 16px;
+            padding: 12px 10px;
+            border-radius: 16px;
+            font-size: 15px;
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -555,8 +556,8 @@
             background: #10B981;
             color: #FFFFFF;
             padding: 12px;
-            border-radius: 18px;
-            font-size: 16px;
+            border-radius: 16px;
+            font-size: 15px;
             font-weight: 900;
         }
 
@@ -608,12 +609,12 @@
         }
 
         @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
+            0% { transform: scale(0.84); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
         @keyframes floatBob {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+            50% { transform: translateY(-5px); }
         }
         .bob {
             display: inline-block;
@@ -629,13 +630,12 @@
     <section id="welcome-screen">
         <div class="home-card">
             <div class="home-title-row">
-                <span class="bob" style="font-size: 34px;">🎨</span>
+                <span class="bob" style="font-size: 32px;">🎨</span>
                 <h1 class="home-title">童趣描描樂</h1>
-                <span class="bob" style="font-size: 34px; animation-delay: 0.4s;">🖍️</span>
+                <span class="bob" style="font-size: 32px; animation-delay: 0.4s;">🖍️</span>
             </div>
             <p class="home-subtitle">點一張可愛的圖案，一起來畫畫！</p>
 
-            <!-- 6張超萌Q版全彩角色選擇卡片 -->
             <div class="theme-grid" id="home-theme-grid">
                 <button type="button" class="btn-candy theme-item active" data-theme="0" onclick="selectHomeTheme(0)">
                     <canvas class="theme-thumb" id="thumb-0" width="240" height="240"></canvas>
@@ -675,7 +675,7 @@
     </section>
 
     <!-- =========================================================
-         2. 遊戲主畫面（頂部4大鈕 + 三層疊加超大畫紙 + 底部雙排工具箱）
+         2. 遊戲主畫面（頂部54px 4大鈕 + 動態縮放三層畫布 + 底部雙排工具箱）
          ========================================================= -->
     <div id="game-shell">
         <header class="top-bar">
@@ -696,22 +696,20 @@
                 <button type="button" class="nowrap btn-candy btn-top-undo" onclick="undoLastAction()" title="退一步">
                     <span>↩️</span><span class="undo-text">退一步</span>
                 </button>
-                <button type="button" class="nowrap btn-candy btn-top-gear" onclick="openParentModal()" title="家長設定">
-                    <span>⚙️</span>
+                <button type="button" class="nowrap btn-candy btn-top-gear" onclick="openParentModal()" title="家長">
+                    <span>⚙️</span><span class="gear-text">家長</span>
                 </button>
             </div>
         </header>
 
         <main id="canvas-stage">
-            <div id="paper-frame">
-                <!-- 嚴格三層透明畫布疊加架構 -->
+            <div id="canvasCard">
                 <div class="canvas-wrap">
                     <canvas id="color-canvas"></canvas>
-                    <canvas id="trace-canvas"></canvas>
+                    <canvas id="ink-canvas"></canvas>
                     <canvas id="guide-canvas"></canvas>
                 </div>
 
-                <!-- 描線引導列 -->
                 <div id="trace-guide-pill">
                     <div class="guide-badge">
                         <span>⭐</span>
@@ -726,7 +724,6 @@
 
         <footer class="bottom-dock">
             <div class="dock-inner">
-                <!-- 上排：4顆單行超大工具按鈕 -->
                 <div class="tool-row">
                     <button type="button" id="btn-brush" class="nowrap btn-candy tool-btn tool-brush active" onclick="toggleBrushThickness()">
                         <span>🖍️</span><span id="brush-label">粗筆</span>
@@ -742,7 +739,6 @@
                     </button>
                 </div>
 
-                <!-- 下排：8顆超大飽滿色塊蠟筆鈕 -->
                 <div class="palette-row" id="palette-row"></div>
             </div>
         </footer>
@@ -753,10 +749,10 @@
          ========================================================= -->
     <div id="trace-done-modal" class="modal-backdrop hidden">
         <div class="modal-box">
-            <div class="bob" style="font-size: 62px; margin-bottom: 6px;">🌟</div>
-            <h2 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 900; color: #E11D48;">太棒了！線條都描好囉！</h2>
-            <p style="margin: 0 0 18px 0; font-size: 16px; font-weight: 800; color: #475569;">你畫得超級可愛，現在挑喜歡的顏色塗上去吧！</p>
-            <button type="button" class="nowrap btn-hero" style="width: 100%; padding: 15px; border-radius: 9999px; font-size: 21px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="closeTraceDoneModal()">
+            <div class="bob" style="font-size: 58px; margin-bottom: 6px;">🌟</div>
+            <h2 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 900; color: #E11D48;">太棒了！線條都描好囉！</h2>
+            <p style="margin: 0 0 16px 0; font-size: 15px; font-weight: 800; color: #475569;">你畫得超級可愛，現在挑喜歡的顏色塗上去吧！</p>
+            <button type="button" class="nowrap btn-hero" style="width: 100%; padding: 14px; border-radius: 9999px; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="closeTraceDoneModal()">
                 <span>🖍️</span><span>開始塗顏色！</span>
             </button>
         </div>
@@ -767,7 +763,7 @@
          ========================================================= -->
     <div id="share-modal" class="modal-backdrop hidden">
         <div class="modal-box" style="background: #FFFBEB;">
-            <h2 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 900; color: #78350F;">🖼️ 小畫家成品相框</h2>
+            <h2 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 900; color: #78350F;">🖼️ 小畫家成品相框</h2>
             <p id="share-status-tip" style="margin: 0; font-size: 13px; font-weight: 800; color: #92400E; background: #FEF3C7; padding: 6px 10px; border-radius: 12px;">
                 點「📤 分享 / 傳送圖片」可傳給家人或存入相簿！
             </p>
@@ -833,10 +829,7 @@
             'use strict';
 
             // =========================================================
-            // 1. 嚴格三層透明疊加畫布系統 (動態邏輯尺寸，直橫向全螢幕皆無多餘留白)
-            //    - Layer 1 (底層): colorCanvas -> 透明底塗色與魔法棒填色層
-            //    - Layer 2 (中層): traceCanvas -> 透明底深藍灰(#2B3445)完成墨線與五官層
-            //    - Layer 3 (頂層): guideCanvas -> 透明底粉紅動態虛線(#FF477E)與脈動黃星引導層
+            // 1. 三層透明畫布疊加系統 (colorCanvas, inkCanvas, guideCanvas)
             // =========================================================
             const BASE_COORD = 720;
             let logicalW = 720;
@@ -846,11 +839,11 @@
             let contentScale = 1.0;
 
             const colorCanvas = document.getElementById('color-canvas');
-            const traceCanvas = document.getElementById('trace-canvas');
+            const inkCanvas = document.getElementById('ink-canvas');
             const guideCanvas = document.getElementById('guide-canvas');
 
             const colorCtx = colorCanvas.getContext('2d');
-            const traceCtx = traceCanvas.getContext('2d');
+            const inkCtx = inkCanvas.getContext('2d');
             const guideCtx = guideCanvas.getContext('2d');
 
             const THEMES = [
@@ -862,7 +855,7 @@
                 { id: 5, name: '彩虹太陽', speakName: '彩虹太陽', thumbBg: '#F0F9FF' }
             ];
 
-            // 8 顆高飽和高對比蠟筆色塊
+            // 8 顆高飽和高對比蠟筆色票 (粉、紅、橘、黃、綠、天空藍、紫、棕)
             const PALETTE = [
                 { hex: '#FF6B9D', name: '粉紅色' },
                 { hex: '#FF4757', name: '草莓紅' },
@@ -875,9 +868,9 @@
             ];
 
             let currentTheme = 0;
-            let playMode = 'trace'; // 'trace' | 'color'
-            let difficulty = 'easy'; // 'easy' | 'normal' | 'hard'
-            let activeTool = 'brush'; // 'brush' | 'bucket' | 'eraser'
+            let playMode = 'trace';
+            let difficulty = 'easy';
+            let activeTool = 'brush';
             let brushThick = true;
             let currentColor = PALETTE[0].hex;
 
@@ -891,7 +884,7 @@
             let animPhase = 0;
 
             // =========================================================
-            // 2. 高精度曲線與多邊形幾何採樣工具
+            // 2. 高精度幾何採樣工具
             // =========================================================
             function sampleArc(cx, cy, rx, ry, startAngle, endAngle, steps = 36) {
                 const pts = [];
@@ -946,7 +939,6 @@
                 return path;
             }
 
-            // 將 720x720 角色標準座標映射至目前直向或橫向畫布的等比例置中位置
             function mapX(x) {
                 return contentOffsetX + x * contentScale;
             }
@@ -961,7 +953,7 @@
             }
 
             // =========================================================
-            // 3. 六大超萌 Q 版角色幾何模型（720x720 標準基準座標）
+            // 3. 六大超萌 Q 版角色幾何模型（720x720 基準座標）
             // =========================================================
             function buildBaseCharacterModel(themeIdx) {
                 // ---------------- 0. 🐶 可愛小狗 ----------------
@@ -1547,7 +1539,6 @@
                 };
             }
 
-            // 取得已依當前畫框比例縮放置中後的模型
             function buildCharacterModel(themeIdx, useSquareBase = false) {
                 const base = buildBaseCharacterModel(themeIdx);
                 if (useSquareBase || (contentOffsetX === 0 && contentOffsetY === 0 && contentScale === 1)) {
@@ -1585,7 +1576,7 @@
             }
 
             // =========================================================
-            // 4. 繪製中層墨線與可愛五官神韻（traceCanvas，永遠置於塗色之上）
+            // 4. 繪製中層墨線與可愛五官神韻（inkCanvas，永遠置頂）
             // =========================================================
             function drawSparkleFeature(ctx, st) {
                 ctx.save();
@@ -1671,7 +1662,7 @@
                 ctx.restore();
             }
 
-            function renderTraceLayer(ctx, model, visibleSteps) {
+            function renderInkLayer(ctx, model, visibleSteps) {
                 visibleSteps.forEach(st => {
                     if (st.isFeature) return;
                     if (st.occludeBg && st.closed) {
@@ -1735,7 +1726,7 @@
                     const tmpInk = document.createElement('canvas');
                     tmpInk.width = BASE_COORD;
                     tmpInk.height = BASE_COORD;
-                    renderTraceLayer(tmpInk.getContext('2d'), model, model.traceSteps);
+                    renderInkLayer(tmpInk.getContext('2d'), model, model.traceSteps);
                     ctx.drawImage(tmpInk, 0, 0);
 
                     ctx.restore();
@@ -1935,7 +1926,7 @@
             }
 
             // =========================================================
-            // 8. 動畫迴圈：更新中層 traceCanvas 與頂層 guideCanvas
+            // 8. 動畫迴圈：更新中層 inkCanvas 與頂層 guideCanvas
             // =========================================================
             function drawStarShape(c, cx, cy, r, fill, stroke) {
                 c.save();
@@ -1960,12 +1951,12 @@
             function renderLoop() {
                 animPhase += 0.08;
 
-                traceCtx.clearRect(0, 0, logicalW, logicalH);
+                inkCtx.clearRect(0, 0, logicalW, logicalH);
                 guideCtx.clearRect(0, 0, logicalW, logicalH);
 
                 const model = buildCharacterModel(currentTheme);
                 const visibleSteps = traceSteps.filter(st => st.completed || playMode === 'color');
-                renderTraceLayer(traceCtx, model, visibleSteps);
+                renderInkLayer(inkCtx, model, visibleSteps);
 
                 if (playMode === 'trace') {
                     traceSteps.forEach((st, idx) => {
@@ -2199,7 +2190,7 @@
             }
 
             // =========================================================
-            // 10. 觸控與滑鼠事件 + 直/橫向全螢幕畫紙比例自適應
+            // 10. 觸控與滑鼠事件 + ResizeObserver 動態精準縮放中間畫布
             // =========================================================
             function getLogicalPoint(e) {
                 const rect = guideCanvas.getBoundingClientRect();
@@ -2257,28 +2248,26 @@
             window.addEventListener('touchend', onCanvasUp);
             window.addEventListener('touchcancel', onCanvasUp);
 
-            function resizePaperFrame(preserveDrawing = true) {
+            function resizeCanvasCard(preserveDrawing = true) {
                 const stage = document.getElementById('canvas-stage');
-                const frame = document.getElementById('paper-frame');
-                if (!stage || !frame) return;
+                const card = document.getElementById('canvasCard');
+                if (!stage || !card) return;
 
                 const sRect = stage.getBoundingClientRect();
-                const pad = window.innerWidth < 640 ? 12 : 20;
-                const availW = Math.max(260, sRect.width - pad);
-                const availH = Math.max(260, sRect.height - pad);
+                const availW = Math.max(220, sRect.width - 24);
+                const availH = Math.max(220, sRect.height - 16);
 
-                // 直向螢幕延伸畫框比例（最高 1.24 倍），減少上下黃點多餘留白
                 const isPortrait = availH > availW * 1.06;
-                const frameW = Math.min(availW, 820);
-                const frameH = isPortrait
-                    ? Math.min(availH, frameW * 1.24)
-                    : Math.min(availH, frameW);
+                const cardW = Math.min(availW, 820);
+                const cardH = isPortrait
+                    ? Math.min(availH, cardW * 1.24)
+                    : Math.min(availH, cardW);
 
-                frame.style.width = `${Math.round(frameW)}px`;
-                frame.style.height = `${Math.round(frameH)}px`;
+                card.style.width = `${Math.floor(cardW)}px`;
+                card.style.height = `${Math.floor(cardH)}px`;
 
                 const nextLogicalW = BASE_COORD;
-                const nextLogicalH = Math.max(BASE_COORD, Math.round(BASE_COORD * (frameH / frameW)));
+                const nextLogicalH = Math.max(BASE_COORD, Math.round(BASE_COORD * (cardH / cardW)));
 
                 if (colorCanvas.width !== nextLogicalW || colorCanvas.height !== nextLogicalH) {
                     let prevImg = null;
@@ -2299,8 +2288,8 @@
 
                     colorCanvas.width = logicalW;
                     colorCanvas.height = logicalH;
-                    traceCanvas.width = logicalW;
-                    traceCanvas.height = logicalH;
+                    inkCanvas.width = logicalW;
+                    inkCanvas.height = logicalH;
                     guideCanvas.width = logicalW;
                     guideCanvas.height = logicalH;
 
@@ -2311,7 +2300,6 @@
                         colorCtx.drawImage(prevImg, dx, dy);
                     }
 
-                    // 同步更新描線步驟座標並保留已完成進度
                     const completedFlags = traceSteps.map(s => s.completed);
                     const hitFlagsList = traceSteps.map(s => s.hitFlags);
                     const model = buildCharacterModel(currentTheme);
@@ -2337,9 +2325,14 @@
                     }));
                 }
             }
-            window.addEventListener('resize', () => resizePaperFrame(true));
-            document.addEventListener('fullscreenchange', () => setTimeout(() => resizePaperFrame(true), 80));
-            document.addEventListener('webkitfullscreenchange', () => setTimeout(() => resizePaperFrame(true), 80));
+
+            if ('ResizeObserver' in window) {
+                const ro = new ResizeObserver(() => resizeCanvasCard(true));
+                ro.observe(document.getElementById('canvas-stage'));
+            }
+            window.addEventListener('resize', () => resizeCanvasCard(true));
+            document.addEventListener('fullscreenchange', () => setTimeout(() => resizeCanvasCard(true), 80));
+            document.addEventListener('webkitfullscreenchange', () => setTimeout(() => resizeCanvasCard(true), 80));
 
             // =========================================================
             // 11. UI 控制與系統原生分享 / 存圖
@@ -2382,7 +2375,7 @@
                 document.getElementById('welcome-screen').classList.add('hidden');
                 ensureAudio();
                 startBgm();
-                resizePaperFrame(false);
+                resizeCanvasCard(false);
                 initThemeArtwork(currentTheme);
                 speak(`我們一起畫${THEMES[currentTheme].speakName}，跟著星星描線條！`);
             };
@@ -2497,7 +2490,7 @@
                 const tmpInk = document.createElement('canvas');
                 tmpInk.width = logicalW;
                 tmpInk.height = logicalH;
-                renderTraceLayer(tmpInk.getContext('2d'), model, traceSteps);
+                renderInkLayer(tmpInk.getContext('2d'), model, traceSteps);
                 oCtx.drawImage(tmpInk, pad, pad);
 
                 oCtx.lineWidth = 8;
@@ -2624,13 +2617,12 @@
                         else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
                     }
                 } catch (e) {}
-                setTimeout(() => resizePaperFrame(true), 100);
+                setTimeout(() => resizeCanvasCard(true), 100);
             };
 
-            // 啟動初始化
             drawHomeThumbnails();
             renderPalette();
-            resizePaperFrame(false);
+            resizeCanvasCard(false);
             initThemeArtwork(0);
             renderLoop();
         })();
