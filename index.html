@@ -2257,22 +2257,25 @@
                 const availW = Math.max(220, sRect.width - 24);
                 const availH = Math.max(220, sRect.height - 16);
 
-                const isPortrait = availH > availW * 1.06;
-                const cardW = Math.min(availW, 820);
-                const cardH = isPortrait
-                    ? Math.min(availH, cardW * 1.24)
-                    : Math.min(availH, cardW);
+                // 畫紙卡片自動延伸填滿可用空間，保持版面飽滿無多餘黃點留白
+                const cardW = Math.min(availW, 960);
+                const cardH = Math.min(availH, 960);
 
                 card.style.width = `${Math.floor(cardW)}px`;
                 card.style.height = `${Math.floor(cardH)}px`;
 
-                const nextLogicalW = BASE_COORD;
-                const nextLogicalH = Math.max(BASE_COORD, Math.round(BASE_COORD * (cardH / cardW)));
+                // 邏輯畫布比例嚴格與卡片實際長寬比一致，避免 CSS 拉伸變形
+                const nextLogicalW = Math.max(BASE_COORD, Math.round(BASE_COORD * (cardW / Math.min(cardW, cardH))));
+                const nextLogicalH = Math.max(BASE_COORD, Math.round(BASE_COORD * (cardH / Math.min(cardW, cardH))));
 
                 if (colorCanvas.width !== nextLogicalW || colorCanvas.height !== nextLogicalH) {
                     let prevImg = null;
                     const oldW = colorCanvas.width;
                     const oldH = colorCanvas.height;
+                    const oldScale = contentScale;
+                    const oldOffX = contentOffsetX;
+                    const oldOffY = contentOffsetY;
+
                     if (preserveDrawing && oldW > 0 && oldH > 0) {
                         prevImg = document.createElement('canvas');
                         prevImg.width = oldW;
@@ -2282,7 +2285,9 @@
 
                     logicalW = nextLogicalW;
                     logicalH = nextLogicalH;
-                    contentScale = isPortrait ? 1.07 : 1.0;
+
+                    // 鎖定 1:1 統一等比例縮放並置中（橫向絕不拉寬變胖、直向絕不壓扁）
+                    contentScale = Math.min(logicalW / BASE_COORD, logicalH / BASE_COORD) * 0.96;
                     contentOffsetX = (logicalW - BASE_COORD * contentScale) / 2;
                     contentOffsetY = (logicalH - BASE_COORD * contentScale) / 2;
 
@@ -2294,10 +2299,12 @@
                     guideCanvas.height = logicalH;
 
                     initColorLayerBase(currentTheme);
-                    if (prevImg) {
-                        const dx = (logicalW - oldW) / 2;
-                        const dy = (logicalH - oldH) / 2;
-                        colorCtx.drawImage(prevImg, dx, dy);
+                    if (prevImg && oldScale > 0) {
+                        // 將先前已塗色內容依 720x720 基準座標等比例映射回新畫布，絕不拉伸變形
+                        const ratio = contentScale / oldScale;
+                        const destX = contentOffsetX - oldOffX * ratio;
+                        const destY = contentOffsetY - oldOffY * ratio;
+                        colorCtx.drawImage(prevImg, destX, destY, oldW * ratio, oldH * ratio);
                     }
 
                     const completedFlags = traceSteps.map(s => s.completed);
