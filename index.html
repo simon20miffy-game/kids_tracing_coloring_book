@@ -7,11 +7,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="童趣描描樂">
-    <meta name="theme-color" content="#FEF08A">
+    <meta name="theme-color" content="#FEF9C3">
     <title>童趣描描樂 - 3歲幼兒繪本描繪與塗色</title>
     <style>
         /* =========================================================
-           純原生零依賴 CSS（專為 3 歲小手與手機/平板直橫向自適應設計）
+           純原生零依賴 CSS（專為 3 歲小手與手機/平板直橫向全螢幕自適應設計）
            ========================================================= */
         *, *::before, *::after {
             box-sizing: border-box;
@@ -96,7 +96,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 12px;
+            padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) 12px;
             overflow-y: auto;
             touch-action: pan-y;
             background-color: #FEF08A;
@@ -212,18 +212,22 @@
             padding: 4px 6px;
         }
 
-        /* ================= 2. 遊戲主畫面布局 ================= */
+        /* ================= 2. 遊戲主畫面布局 (100dvh 滿版不裁切) ================= */
         #game-shell {
+            position: fixed;
+            inset: 0;
             display: flex;
             flex-direction: column;
             width: 100%;
             height: 100%;
+            height: 100dvh;
+            overflow: hidden;
         }
 
         header.top-bar {
             background: rgba(255, 255, 255, 0.96);
             border-bottom: 4px solid #FDE68A;
-            padding: 8px 10px;
+            padding: 7px 10px;
             padding-top: max(8px, env(safe-area-inset-top));
             display: flex;
             align-items: center;
@@ -239,7 +243,7 @@
             color: #78350F;
             border: 2px solid #F59E0B;
             border-radius: 16px;
-            padding: 9px 12px;
+            padding: 8px 12px;
             font-size: 15px;
             font-weight: 900;
             display: flex;
@@ -260,7 +264,7 @@
             border: none;
             background: transparent;
             color: #BE185D;
-            padding: 7px 12px;
+            padding: 6px 12px;
             border-radius: 14px;
             font-size: 15px;
             font-weight: 900;
@@ -291,7 +295,7 @@
             color: #0369A1;
             border: 2px solid #7DD3FC;
             border-radius: 16px;
-            padding: 9px 11px;
+            padding: 8px 11px;
             font-size: 15px;
             font-weight: 900;
             display: flex;
@@ -303,7 +307,7 @@
             color: #334155;
             border: 2px solid #CBD5E1;
             border-radius: 16px;
-            padding: 9px 11px;
+            padding: 8px 11px;
             font-size: 17px;
             font-weight: 900;
             display: flex;
@@ -313,7 +317,7 @@
 
         @media (max-width: 390px) {
             .undo-text { display: none; }
-            .btn-top-home, .mode-tab, .btn-top-undo { padding: 8px 9px; font-size: 14px; }
+            .btn-top-home, .mode-tab, .btn-top-undo { padding: 7px 9px; font-size: 14px; }
         }
 
         main#canvas-stage {
@@ -323,7 +327,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 8px;
+            padding: 6px 8px;
             position: relative;
         }
 
@@ -377,11 +381,12 @@
             font-weight: 900;
         }
 
+        /* 底部雙排工具箱：確保全螢幕下完整顯示且不切邊 */
         footer.bottom-dock {
-            background: rgba(255, 255, 255, 0.96);
+            background: rgba(255, 255, 255, 0.97);
             border-top: 4px solid #FDE68A;
-            padding: 8px 10px;
-            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            padding: 7px 10px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
             flex-shrink: 0;
             z-index: 20;
             box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.05);
@@ -391,7 +396,7 @@
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
         }
 
         .tool-row {
@@ -400,9 +405,9 @@
             gap: 6px;
         }
         .tool-btn {
-            padding: 10px 4px;
+            padding: 9px 4px;
             border-radius: 16px;
-            font-size: clamp(13px, 3.5vw, 16px);
+            font-size: clamp(13px, 3.4vw, 15px);
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -450,14 +455,14 @@
             align-items: center;
             justify-content: space-between;
             gap: 4px;
-            padding: 2px;
+            padding: 2px 2px 3px 2px;
         }
         @media (min-width: 520px) {
             .palette-row { justify-content: center; gap: 14px; }
         }
         .swatch-btn {
-            width: clamp(46px, 11vw, 52px);
-            height: clamp(46px, 11vw, 52px);
+            width: clamp(42px, 10.2vw, 48px);
+            height: clamp(42px, 10.2vw, 48px);
             border-radius: 9999px;
             border: 3px solid #FFFFFF;
             cursor: pointer;
@@ -466,8 +471,8 @@
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .swatch-btn.active {
-            transform: scale(1.15) translateY(-3px);
-            outline: 4px solid #1E293B;
+            transform: scale(1.13) translateY(-2px);
+            outline: 3.5px solid #1E293B;
             outline-offset: 2px;
         }
 
@@ -828,23 +833,21 @@
             'use strict';
 
             // =========================================================
-            // 1. 嚴格三層透明疊加畫布系統 (720x720 邏輯座標)
+            // 1. 嚴格三層透明疊加畫布系統 (動態邏輯尺寸，直橫向全螢幕皆無多餘留白)
             //    - Layer 1 (底層): colorCanvas -> 透明底塗色與魔法棒填色層
             //    - Layer 2 (中層): traceCanvas -> 透明底深藍灰(#2B3445)完成墨線與五官層
             //    - Layer 3 (頂層): guideCanvas -> 透明底粉紅動態虛線(#FF477E)與脈動黃星引導層
             // =========================================================
-            const LOGICAL_SIZE = 720;
+            const BASE_COORD = 720;
+            let logicalW = 720;
+            let logicalH = 720;
+            let contentOffsetX = 0;
+            let contentOffsetY = 0;
+            let contentScale = 1.0;
 
             const colorCanvas = document.getElementById('color-canvas');
             const traceCanvas = document.getElementById('trace-canvas');
             const guideCanvas = document.getElementById('guide-canvas');
-
-            colorCanvas.width = LOGICAL_SIZE;
-            colorCanvas.height = LOGICAL_SIZE;
-            traceCanvas.width = LOGICAL_SIZE;
-            traceCanvas.height = LOGICAL_SIZE;
-            guideCanvas.width = LOGICAL_SIZE;
-            guideCanvas.height = LOGICAL_SIZE;
 
             const colorCtx = colorCanvas.getContext('2d');
             const traceCtx = traceCanvas.getContext('2d');
@@ -859,7 +862,7 @@
                 { id: 5, name: '彩虹太陽', speakName: '彩虹太陽', thumbBg: '#F0F9FF' }
             ];
 
-            // 8 顆指定高飽和高對比蠟筆色塊
+            // 8 顆高飽和高對比蠟筆色塊
             const PALETTE = [
                 { hex: '#FF6B9D', name: '粉紅色' },
                 { hex: '#FF4757', name: '草莓紅' },
@@ -943,33 +946,40 @@
                 return path;
             }
 
+            // 將 720x720 角色標準座標映射至目前直向或橫向畫布的等比例置中位置
+            function mapX(x) {
+                return contentOffsetX + x * contentScale;
+            }
+            function mapY(y) {
+                return contentOffsetY + y * contentScale;
+            }
+            function mapPt(p) {
+                return { x: mapX(p.x), y: mapY(p.y) };
+            }
+            function mapPts(pts) {
+                return pts.map(mapPt);
+            }
+
             // =========================================================
-            // 3. 六大超萌 Q 版角色幾何模型（佔滿約 82% 畫布面積）
-            //    - 單一不自交餅乾模具外輪廓 (`outerSilhouette`) 剪裁自由塗色
-            //    - 獨立閉合子區塊 (`subZones`) 供「🪄 魔法棒」精準填滿
+            // 3. 六大超萌 Q 版角色幾何模型（720x720 標準基準座標）
             // =========================================================
-            function buildCharacterModel(themeIdx) {
-                // ---------------- 0. 🐶 可愛小狗（圓潤麻糬臉＋自然貼臉焦糖垂耳＋亮晶晶黑鼻＋吐小舌頭） ----------------
+            function buildBaseCharacterModel(themeIdx) {
+                // ---------------- 0. 🐶 可愛小狗 ----------------
                 if (themeIdx === 0) {
                     const outerSilhouette = []
-                        // 左側自然下垂的軟萌狗耳朵
                         .concat(sampleQuad({ x: 244, y: 158 }, { x: 154, y: 202 }, { x: 162, y: 318 }, 16))
                         .concat(sampleQuad({ x: 162, y: 318 }, { x: 170, y: 368 }, { x: 216, y: 344 }, 12))
-                        // 左麻糬臉頰收進坐姿身體
                         .concat(sampleQuad({ x: 216, y: 344 }, { x: 224, y: 374 }, { x: 254, y: 392 }, 10))
                         .concat(sampleQuad({ x: 254, y: 392 }, { x: 214, y: 472 }, { x: 222, y: 564 }, 14))
-                        // 坐姿圓腳丫
                         .concat(sampleQuad({ x: 222, y: 564 }, { x: 226, y: 626 }, { x: 294, y: 626 }, 12))
                         .concat(sampleQuad({ x: 294, y: 626 }, { x: 334, y: 626 }, { x: 338, y: 592 }, 8))
                         .concat(sampleLine({ x: 338, y: 592 }, { x: 382, y: 592 }, 6))
                         .concat(sampleQuad({ x: 382, y: 592 }, { x: 386, y: 626 }, { x: 426, y: 626 }, 8))
                         .concat(sampleQuad({ x: 426, y: 626 }, { x: 494, y: 626 }, { x: 498, y: 564 }, 12))
-                        // 搖搖翹尾巴無縫連貫
                         .concat(sampleQuad({ x: 498, y: 564 }, { x: 502, y: 544 }, { x: 502, y: 530 }, 6))
                         .concat(sampleQuad({ x: 502, y: 530 }, { x: 598, y: 502 }, { x: 590, y: 444 }, 14))
                         .concat(sampleQuad({ x: 590, y: 444 }, { x: 582, y: 416 }, { x: 488, y: 468 }, 14))
                         .concat(sampleQuad({ x: 488, y: 468 }, { x: 480, y: 426 }, { x: 466, y: 392 }, 10))
-                        // 右麻糬臉頰 -> 右貼臉垂耳 -> 圓潤頭頂
                         .concat(sampleQuad({ x: 466, y: 392 }, { x: 496, y: 374 }, { x: 504, y: 344 }, 10))
                         .concat(sampleQuad({ x: 504, y: 344 }, { x: 550, y: 368 }, { x: 558, y: 318 }, 12))
                         .concat(sampleQuad({ x: 558, y: 318 }, { x: 566, y: 202 }, { x: 476, y: 158 }, 16))
@@ -1033,7 +1043,6 @@
                         ctx.lineCap = 'round';
                         ctx.lineJoin = 'round';
 
-                        // 自然貼臉垂耳折線（無任何眉毛）
                         ctx.beginPath();
                         ctx.moveTo(244, 160);
                         ctx.quadraticCurveTo(212, 256, 218, 344);
@@ -1044,7 +1053,6 @@
                         ctx.quadraticCurveTo(508, 256, 502, 344);
                         ctx.stroke();
 
-                        // 紅色領圈與金色小吊牌
                         ctx.beginPath();
                         ctx.moveTo(264, 388);
                         ctx.quadraticCurveTo(360, 418, 456, 388);
@@ -1056,7 +1064,6 @@
                         ctx.fill();
                         ctx.stroke();
 
-                        // 坐姿圓潤前小腳丫弧線
                         ctx.beginPath();
                         ctx.arc(306, 514, 32, Math.PI * 0.1, Math.PI * 1.15);
                         ctx.stroke();
@@ -1064,7 +1071,6 @@
                         ctx.arc(414, 514, 32, -Math.PI * 0.15, Math.PI * 0.9);
                         ctx.stroke();
 
-                        // 粉嫩腮紅
                         ctx.fillStyle = 'rgba(255, 107, 157, 0.58)';
                         ctx.beginPath();
                         ctx.ellipse(248, 294, 22, 13, 0, 0, Math.PI * 2);
@@ -1075,13 +1081,7 @@
                         ctx.restore();
                     };
 
-                    return {
-                        baseThumbColor: '#FDE68A',
-                        outerSilhouette,
-                        subZones,
-                        traceSteps,
-                        decorInk
-                    };
+                    return { baseThumbColor: '#FDE68A', outerSilhouette, subZones, traceSteps, decorInk };
                 }
 
                 // ---------------- 1. 🐱 招財萌萌貓 ----------------
@@ -1201,16 +1201,10 @@
                         ctx.restore();
                     };
 
-                    return {
-                        baseThumbColor: '#FFF0F3',
-                        outerSilhouette,
-                        subZones,
-                        traceSteps,
-                        decorInk
-                    };
+                    return { baseThumbColor: '#FFF0F3', outerSilhouette, subZones, traceSteps, decorInk };
                 }
 
-                // ---------------- 2. 🐑 蓬蓬小綿羊（皇冠＋雲朵羊毛頭罩＋正面粉嫩圓臉＋無穿線小羊蹄） ----------------
+                // ---------------- 2. 🐑 蓬蓬小綿羊 ----------------
                 if (themeIdx === 2) {
                     const outerSilhouette = []
                         .concat(samplePolygon([
@@ -1304,16 +1298,10 @@
                         ctx.restore();
                     };
 
-                    return {
-                        baseThumbColor: '#FFFFFF',
-                        outerSilhouette,
-                        subZones,
-                        traceSteps,
-                        decorInk
-                    };
+                    return { baseThumbColor: '#FFFFFF', outerSilhouette, subZones, traceSteps, decorInk };
                 }
 
-                // ---------------- 3. 🦈 微笑小鯊魚（圓潤無縫背鰭/胸鰭/尾鰭＋腮紅＋大微笑） ----------------
+                // ---------------- 3. 🦈 微笑小鯊魚 ----------------
                 if (themeIdx === 3) {
                     const outerSilhouette = []
                         .concat(sampleQuad({ x: 76, y: 360 }, { x: 170, y: 238 }, { x: 318, y: 236 }, 22))
@@ -1371,16 +1359,10 @@
                         ctx.restore();
                     };
 
-                    return {
-                        baseThumbColor: '#60A5FA',
-                        outerSilhouette,
-                        subZones,
-                        traceSteps,
-                        decorInk
-                    };
+                    return { baseThumbColor: '#60A5FA', outerSilhouette, subZones, traceSteps, decorInk };
                 }
 
-                // ---------------- 4. 🚗 嘟嘟小汽車（拱形輪拱底盤＋乾淨無穿線前後輪＋微笑車燈臉） ----------------
+                // ---------------- 4. 🚗 嘟嘟小汽車 ----------------
                 if (themeIdx === 4) {
                     const outerSilhouette = []
                         .concat(sampleQuad({ x: 212, y: 326 }, { x: 264, y: 176 }, { x: 396, y: 176 }, 18))
@@ -1448,16 +1430,10 @@
                         ctx.restore();
                     };
 
-                    return {
-                        baseThumbColor: '#FF4757',
-                        outerSilhouette,
-                        subZones,
-                        traceSteps,
-                        decorInk
-                    };
+                    return { baseThumbColor: '#FF4757', outerSilhouette, subZones, traceSteps, decorInk };
                 }
 
-                // ---------------- 5. 🌈 彩虹太陽（右上方微笑小太陽＋8根圓潤水滴光芒＋三道彩虹＋蓬鬆白雲） ----------------
+                // ---------------- 5. 🌈 彩虹太陽 ----------------
                 const rCx = 315, rCy = 520;
                 const bandOuter = []
                     .concat(sampleArc(rCx, rCy, 256, 256, Math.PI * 1.02, Math.PI * 1.94, 38))
@@ -1571,6 +1547,43 @@
                 };
             }
 
+            // 取得已依當前畫框比例縮放置中後的模型
+            function buildCharacterModel(themeIdx, useSquareBase = false) {
+                const base = buildBaseCharacterModel(themeIdx);
+                if (useSquareBase || (contentOffsetX === 0 && contentOffsetY === 0 && contentScale === 1)) {
+                    return base;
+                }
+                return {
+                    baseThumbColor: base.baseThumbColor,
+                    isRainbowScene: base.isRainbowScene,
+                    outerSilhouette: mapPts(base.outerSilhouette),
+                    subZones: base.subZones.map(z => ({
+                        id: z.id,
+                        name: z.name,
+                        pts: mapPts(z.pts),
+                        thumbColor: z.thumbColor
+                    })),
+                    traceSteps: base.traceSteps.map(st => ({
+                        ...st,
+                        points: mapPts(st.points),
+                        cx: st.cx ? mapX(st.cx) : 0,
+                        cy: st.cy ? mapY(st.cy) : 0,
+                        rx: st.rx ? st.rx * contentScale : 0,
+                        ry: st.ry ? st.ry * contentScale : 0,
+                        r: st.r ? st.r * contentScale : 0,
+                        tx: st.tx ? mapX(st.tx) : 0,
+                        ty: st.ty ? mapY(st.ty) : 0
+                    })),
+                    decorInk: (ctx) => {
+                        ctx.save();
+                        ctx.translate(contentOffsetX, contentOffsetY);
+                        ctx.scale(contentScale, contentScale);
+                        base.decorInk(ctx);
+                        ctx.restore();
+                    }
+                };
+            }
+
             // =========================================================
             // 4. 繪製中層墨線與可愛五官神韻（traceCanvas，永遠置於塗色之上）
             // =========================================================
@@ -1632,7 +1645,7 @@
                     ctx.stroke();
                 } else if (st.featureType === 'dogMouthTongue') {
                     ctx.beginPath();
-                    ctx.arc(st.tx, st.ty, 14, 0, Math.PI);
+                    ctx.arc(st.tx, st.ty, 14 * contentScale, 0, Math.PI);
                     ctx.fillStyle = '#FB7185';
                     ctx.fill();
                     ctx.lineWidth = 6;
@@ -1691,7 +1704,7 @@
             }
 
             // =========================================================
-            // 5. 首頁 6 張全彩繪本縮圖（立即渲染，絕無語法或留白錯誤）
+            // 5. 首頁 6 張全彩繪本縮圖
             // =========================================================
             function drawHomeThumbnails() {
                 THEMES.forEach((t, idx) => {
@@ -1703,8 +1716,8 @@
                     ctx.fillStyle = t.thumbBg;
                     ctx.fillRect(0, 0, 240, 240);
 
-                    const model = buildCharacterModel(idx);
-                    const scale = 240 / LOGICAL_SIZE;
+                    const model = buildCharacterModel(idx, true);
+                    const scale = 240 / BASE_COORD;
 
                     ctx.save();
                     ctx.scale(scale, scale);
@@ -1720,8 +1733,8 @@
                     });
 
                     const tmpInk = document.createElement('canvas');
-                    tmpInk.width = LOGICAL_SIZE;
-                    tmpInk.height = LOGICAL_SIZE;
+                    tmpInk.width = BASE_COORD;
+                    tmpInk.height = BASE_COORD;
                     renderTraceLayer(tmpInk.getContext('2d'), model, model.traceSteps);
                     ctx.drawImage(tmpInk, 0, 0);
 
@@ -1733,8 +1746,7 @@
             // 6. 底層透明塗色與魔法棒引擎（單一不自交外輪廓剪裁，零白洞！）
             // =========================================================
             function initColorLayerBase(themeIdx) {
-                // Layer 1 保持透明底，僅在角色有效輪廓內預鋪暖紙白底供橡皮擦與塗色使用
-                colorCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                colorCtx.clearRect(0, 0, logicalW, logicalH);
                 const model = buildCharacterModel(themeIdx);
 
                 colorCtx.save();
@@ -1751,14 +1763,16 @@
 
             function saveUndoSnapshot() {
                 if (undoStack.length >= 16) undoStack.shift();
-                undoStack.push(colorCtx.getImageData(0, 0, LOGICAL_SIZE, LOGICAL_SIZE));
+                undoStack.push(colorCtx.getImageData(0, 0, logicalW, logicalH));
             }
 
             window.undoLastAction = function () {
                 if (undoStack.length === 0) return;
                 const prev = undoStack.pop();
-                colorCtx.putImageData(prev, 0, 0);
-                playChime([523.25, 392.00]);
+                if (prev.width === logicalW && prev.height === logicalH) {
+                    colorCtx.putImageData(prev, 0, 0);
+                    playChime([523.25, 392.00]);
+                }
             };
 
             function applyBrushStroke(fromPt, toPt) {
@@ -1856,7 +1870,7 @@
                 const colors = ['#FF6B9D', '#FF4757', '#FF8C42', '#FFD166', '#2ED573', '#1E90FF', '#9B5DE5'];
                 for (let i = 0; i < 65; i++) {
                     confettiParticles.push({
-                        x: Math.random() * LOGICAL_SIZE,
+                        x: Math.random() * logicalW,
                         y: -20 - Math.random() * 240,
                         vx: (Math.random() - 0.5) * 4,
                         vy: 3 + Math.random() * 4.5,
@@ -1946,8 +1960,8 @@
             function renderLoop() {
                 animPhase += 0.08;
 
-                traceCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
-                guideCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+                traceCtx.clearRect(0, 0, logicalW, logicalH);
+                guideCtx.clearRect(0, 0, logicalW, logicalH);
 
                 const model = buildCharacterModel(currentTheme);
                 const visibleSteps = traceSteps.filter(st => st.completed || playMode === 'color');
@@ -2002,7 +2016,6 @@
                     });
                 }
 
-                // 星星粒子
                 for (let i = stars.length - 1; i >= 0; i--) {
                     const s = stars[i];
                     s.x += s.vx;
@@ -2019,13 +2032,12 @@
                     guideCtx.restore();
                 }
 
-                // 慶祝彩帶紙花
                 for (let i = confettiParticles.length - 1; i >= 0; i--) {
                     const c = confettiParticles[i];
                     c.x += c.vx;
                     c.y += c.vy;
                     c.rot += c.vrot;
-                    if (c.y > LOGICAL_SIZE + 30) {
+                    if (c.y > logicalH + 30) {
                         confettiParticles.splice(i, 1);
                         continue;
                     }
@@ -2187,15 +2199,15 @@
             }
 
             // =========================================================
-            // 10. 觸控與滑鼠事件 + 響應式畫框縮放
+            // 10. 觸控與滑鼠事件 + 直/橫向全螢幕畫紙比例自適應
             // =========================================================
             function getLogicalPoint(e) {
                 const rect = guideCanvas.getBoundingClientRect();
                 const cx = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
                 return {
-                    x: ((cx - rect.left) / rect.width) * LOGICAL_SIZE,
-                    y: ((cy - rect.top) / rect.height) * LOGICAL_SIZE
+                    x: ((cx - rect.left) / rect.width) * logicalW,
+                    y: ((cy - rect.top) / rect.height) * logicalH
                 };
             }
 
@@ -2245,21 +2257,89 @@
             window.addEventListener('touchend', onCanvasUp);
             window.addEventListener('touchcancel', onCanvasUp);
 
-            function resizePaperFrame() {
+            function resizePaperFrame(preserveDrawing = true) {
                 const stage = document.getElementById('canvas-stage');
                 const frame = document.getElementById('paper-frame');
                 if (!stage || !frame) return;
 
                 const sRect = stage.getBoundingClientRect();
-                const pad = window.innerWidth < 640 ? 12 : 24;
+                const pad = window.innerWidth < 640 ? 12 : 20;
                 const availW = Math.max(260, sRect.width - pad);
                 const availH = Math.max(260, sRect.height - pad);
-                const size = Math.min(availW, availH, 760);
 
-                frame.style.width = `${size}px`;
-                frame.style.height = `${size}px`;
+                // 直向螢幕延伸畫框比例（最高 1.24 倍），減少上下黃點多餘留白
+                const isPortrait = availH > availW * 1.06;
+                const frameW = Math.min(availW, 820);
+                const frameH = isPortrait
+                    ? Math.min(availH, frameW * 1.24)
+                    : Math.min(availH, frameW);
+
+                frame.style.width = `${Math.round(frameW)}px`;
+                frame.style.height = `${Math.round(frameH)}px`;
+
+                const nextLogicalW = BASE_COORD;
+                const nextLogicalH = Math.max(BASE_COORD, Math.round(BASE_COORD * (frameH / frameW)));
+
+                if (colorCanvas.width !== nextLogicalW || colorCanvas.height !== nextLogicalH) {
+                    let prevImg = null;
+                    const oldW = colorCanvas.width;
+                    const oldH = colorCanvas.height;
+                    if (preserveDrawing && oldW > 0 && oldH > 0) {
+                        prevImg = document.createElement('canvas');
+                        prevImg.width = oldW;
+                        prevImg.height = oldH;
+                        prevImg.getContext('2d').drawImage(colorCanvas, 0, 0);
+                    }
+
+                    logicalW = nextLogicalW;
+                    logicalH = nextLogicalH;
+                    contentScale = isPortrait ? 1.07 : 1.0;
+                    contentOffsetX = (logicalW - BASE_COORD * contentScale) / 2;
+                    contentOffsetY = (logicalH - BASE_COORD * contentScale) / 2;
+
+                    colorCanvas.width = logicalW;
+                    colorCanvas.height = logicalH;
+                    traceCanvas.width = logicalW;
+                    traceCanvas.height = logicalH;
+                    guideCanvas.width = logicalW;
+                    guideCanvas.height = logicalH;
+
+                    initColorLayerBase(currentTheme);
+                    if (prevImg) {
+                        const dx = (logicalW - oldW) / 2;
+                        const dy = (logicalH - oldH) / 2;
+                        colorCtx.drawImage(prevImg, dx, dy);
+                    }
+
+                    // 同步更新描線步驟座標並保留已完成進度
+                    const completedFlags = traceSteps.map(s => s.completed);
+                    const hitFlagsList = traceSteps.map(s => s.hitFlags);
+                    const model = buildCharacterModel(currentTheme);
+                    traceSteps = model.traceSteps.map((st, i) => ({
+                        id: i,
+                        name: st.name,
+                        points: st.points,
+                        closed: !!st.closed,
+                        occludeBg: !!st.occludeBg,
+                        isFeature: !!st.isFeature,
+                        featureType: st.featureType || null,
+                        cx: st.cx || 0,
+                        cy: st.cy || 0,
+                        rx: st.rx || 0,
+                        ry: st.ry || 0,
+                        r: st.r || 0,
+                        tx: st.tx || 0,
+                        ty: st.ty || 0,
+                        hitFlags: hitFlagsList[i] && hitFlagsList[i].length === st.points.length
+                            ? hitFlagsList[i]
+                            : new Array(st.points.length).fill(!!completedFlags[i]),
+                        completed: !!completedFlags[i]
+                    }));
+                }
             }
-            window.addEventListener('resize', resizePaperFrame);
+            window.addEventListener('resize', () => resizePaperFrame(true));
+            document.addEventListener('fullscreenchange', () => setTimeout(() => resizePaperFrame(true), 80));
+            document.addEventListener('webkitfullscreenchange', () => setTimeout(() => resizePaperFrame(true), 80));
 
             // =========================================================
             // 11. UI 控制與系統原生分享 / 存圖
@@ -2302,8 +2382,8 @@
                 document.getElementById('welcome-screen').classList.add('hidden');
                 ensureAudio();
                 startBgm();
+                resizePaperFrame(false);
                 initThemeArtwork(currentTheme);
-                setTimeout(resizePaperFrame, 30);
                 speak(`我們一起畫${THEMES[currentTheme].speakName}，跟著星星描線條！`);
             };
 
@@ -2401,33 +2481,33 @@
             function buildFramedDataUrl() {
                 const pad = 40;
                 const out = document.createElement('canvas');
-                out.width = LOGICAL_SIZE + pad * 2;
-                out.height = LOGICAL_SIZE + pad * 2 + 48;
+                out.width = logicalW + pad * 2;
+                out.height = logicalH + pad * 2 + 48;
                 const oCtx = out.getContext('2d');
 
                 oCtx.fillStyle = '#FEF9C3';
                 oCtx.fillRect(0, 0, out.width, out.height);
 
                 oCtx.fillStyle = '#FFFFFF';
-                oCtx.fillRect(pad, pad, LOGICAL_SIZE, LOGICAL_SIZE);
+                oCtx.fillRect(pad, pad, logicalW, logicalH);
 
                 oCtx.drawImage(colorCanvas, pad, pad);
 
                 const model = buildCharacterModel(currentTheme);
                 const tmpInk = document.createElement('canvas');
-                tmpInk.width = LOGICAL_SIZE;
-                tmpInk.height = LOGICAL_SIZE;
+                tmpInk.width = logicalW;
+                tmpInk.height = logicalH;
                 renderTraceLayer(tmpInk.getContext('2d'), model, traceSteps);
                 oCtx.drawImage(tmpInk, pad, pad);
 
                 oCtx.lineWidth = 8;
                 oCtx.strokeStyle = '#F59E0B';
-                oCtx.strokeRect(pad, pad, LOGICAL_SIZE, LOGICAL_SIZE);
+                oCtx.strokeRect(pad, pad, logicalW, logicalH);
 
                 oCtx.fillStyle = '#92400E';
                 oCtx.font = 'bold 24px sans-serif';
                 oCtx.textAlign = 'center';
-                oCtx.fillText(`🎨 童趣描描樂作品 — ${THEMES[currentTheme].name} 🌟`, out.width / 2, LOGICAL_SIZE + pad + 35);
+                oCtx.fillText(`🎨 童趣描描樂作品 — ${THEMES[currentTheme].name} 🌟`, out.width / 2, logicalH + pad + 35);
 
                 latestFramedDataUrl = out.toDataURL('image/png');
                 return latestFramedDataUrl;
@@ -2544,14 +2624,14 @@
                         else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
                     }
                 } catch (e) {}
-                setTimeout(resizePaperFrame, 100);
+                setTimeout(() => resizePaperFrame(true), 100);
             };
 
             // 啟動初始化
             drawHomeThumbnails();
             renderPalette();
+            resizePaperFrame(false);
             initThemeArtwork(0);
-            resizePaperFrame();
             renderLoop();
         })();
     </script>
